@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>دسته‌بندی محصولات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#edf2ef; --surface:#ffffff; --surface-2:#f6f8f6;
+    --ink:#17302c; --muted:#5d726c; --line:#d8e2dc;
+    --teal:#0e4f4a; --teal-2:#0a3d39; --teal-soft:#e0ede8;
+    --saffron:#c77414; --saffron-soft:#fbeedb;
+    --danger:#b3372f; --danger-soft:#fbe7e4;
+    --shadow:0 10px 28px rgba(14,60,54,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1b18; --surface:#162823; --surface-2:#1b302a;
+      --ink:#e9f2ee; --muted:#a7bcb4; --line:#2a423b;
+      --teal:#2b7a70; --teal-2:#123b36; --teal-soft:#1d3a34;
+      --saffron:#e39a3b; --saffron-soft:#3a2c17;
+      --danger:#f08a80; --danger-soft:#3d211e;
+      --shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;
+    line-height:1.7; -webkit-tap-highlight-color:transparent;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit;color:inherit;max-width:100%}
+  button{cursor:pointer}
+  img,svg{max-width:100%}
+  h1,h2,h3,p,span,b{overflow-wrap:break-word}
+  .wrap{width:100%;max-width:1020px;margin:0 auto;padding:18px 16px 48px}
+  @media (min-width:1200px){
+    .wrap{max-width:1180px;padding:26px 24px 56px}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;border-radius:24px;color:#f2f7f4;
+    background:
+      radial-gradient(circle at 88% -20%, rgba(227,154,59,.45), transparent 46%),
+      radial-gradient(circle at 6% 115%, rgba(64,160,144,.55), transparent 50%),
+      linear-gradient(135deg,var(--teal-2),var(--teal));
+    padding:26px 22px 22px; box-shadow:var(--shadow);
+  }
+  .hero h1{margin:0 0 4px;font-size:clamp(24px,5.4vw,36px);font-weight:900;line-height:1.35}
+  .hero p{margin:0;color:#cfe2da;font-size:15px;max-width:560px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    border-radius:14px;padding:8px 16px;flex:1 1 92px;max-width:170px}
+  .stat b{display:block;font-size:22px;line-height:1.3}
+  .stat span{font-size:13px;color:#cfe2da}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:44px;padding:9px 18px;border-radius:13px;border:1px solid transparent;
+    font-weight:700;font-size:15px;text-decoration:none;transition:transform .12s ease,background .15s ease;
+    max-width:100%;white-space:normal;text-align:center;line-height:1.55;
+  }
+  @media (pointer:coarse){
+    .btn-sm,.btn-icon{min-height:44px}
+    .chip{min-height:46px}
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-saffron{background:var(--saffron);color:#fff}
+  .btn-ghost-light{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-soft{background:var(--teal-soft);color:var(--teal)}
+  @media (prefers-color-scheme: dark){.btn-soft{color:#9fd8cb}}
+  .btn-outline{background:var(--surface);border-color:var(--line);color:var(--ink)}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-sm{min-height:38px;padding:6px 13px;font-size:14px;border-radius:11px}
+  .btn-icon{min-height:38px;min-width:38px;padding:6px 11px;font-size:14px;border-radius:11px}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{margin-top:18px;display:grid;gap:12px}
+  .search{position:relative}
+  .search svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .search input{
+    width:100%;min-height:52px;border:1px solid var(--line);border-radius:15px;
+    background:var(--surface);padding:10px 46px 10px 16px;font-size:16px;outline:none;
+  }
+  .search input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    min-height:42px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;gap:7px;
+  }
+  .chip .n{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+    padding:0 8px;font-size:12.5px;color:var(--muted);line-height:1.9}
+  .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .chip[aria-pressed="true"] .n{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+  .note{
+    margin-top:14px;background:var(--saffron-soft);border:1px solid color-mix(in srgb,var(--saffron) 35%,transparent);
+    border-radius:15px;padding:12px 16px;font-size:14.5px;
+  }
+  .note b{color:var(--saffron)}
+
+  /* ---------- github sync ---------- */
+  .sync{
+    margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .sync-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .sync-head b{font-size:16px;display:flex;align-items:center;gap:8px}
+  .sync-head svg{color:var(--teal);flex:none}
+  @media (prefers-color-scheme: dark){.sync-head svg{color:#7fc9ba}}
+  .sync-status{
+    border-radius:999px;padding:2px 13px;font-size:13.5px;font-weight:700;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--muted);
+  }
+  .sync-status.ok{background:var(--teal-soft);border-color:transparent;color:var(--teal)}
+  @media (prefers-color-scheme: dark){.sync-status.ok{color:#9fd8cb}}
+  .sync-status.busy{background:var(--saffron-soft);border-color:transparent;color:var(--saffron)}
+  .sync-status.err{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+  .sync p{margin:10px 0 0;color:var(--muted);font-size:14.5px}
+  .sync p a{color:var(--teal);font-weight:700}
+  @media (prefers-color-scheme: dark){.sync p a{color:#9fd8cb}}
+  .sync ol{margin:8px 0 0;padding-inline-start:22px;color:var(--muted);font-size:14.5px}
+  .sync ol b{color:var(--ink)}
+  .sync .mono{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+  .sync-form{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .sync-form input{
+    flex:1 1 220px;min-width:0;min-height:50px;border:1px solid var(--line);border-radius:13px;
+    background:var(--surface-2);padding:9px 14px;font-size:15px;outline:none;
+    direction:ltr;text-align:left;
+  }
+  .sync-form input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .sync-acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .sync .last{font-size:13.5px}
+  @media (max-width:640px){
+    .sync{padding:14px}
+    .sync-form .btn{flex:1 1 100%}
+    .sync-acts .btn{flex:1 1 44%}
+  }
+
+  /* ---------- backup ---------- */
+  .backup{
+    margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;box-shadow:var(--shadow);
+  }
+  .backup .txt{flex:1 1 240px}
+  .backup .txt b{display:block;font-size:16px}
+  .backup .txt span{color:var(--muted);font-size:14px}
+  .backup .acts{display:flex;flex-wrap:wrap;gap:9px}
+  .dirty{display:none;background:var(--danger-soft);color:var(--danger);
+    border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+  .dirty.show{display:inline-block}
+
+  /* ---------- sections & cards ---------- */
+  section.cat{margin-top:30px}
+  .cat-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+  .cat-head h2{margin:0;font-size:22px;font-weight:900;display:flex;align-items:center;gap:10px}
+  .cat-head .count{color:var(--muted);font-size:14px;font-weight:500}
+  .cat-head .spacer{flex:1}
+  .cat-head .acts{display:flex;flex-wrap:wrap;gap:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
+  @media (min-width:1200px){.grid{grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:16px}}
+  @media (max-width:640px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
+  @media (max-width:420px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+    min-width:0;
+  }
+  .card h3{margin:0;font-size:17.5px;font-weight:800;line-height:1.55}
+  .meta{display:grid;gap:6px;font-size:14.5px}
+  .meta div{display:flex;align-items:center;gap:8px;color:var(--muted)}
+  .meta svg{flex:none;color:var(--teal)}
+  @media (prefers-color-scheme: dark){.meta svg{color:#7fc9ba}}
+  .meta b{color:var(--ink);font-weight:700}
+  .year-badge{
+    align-self:flex-start;background:var(--saffron-soft);color:var(--saffron);
+    font-weight:800;border-radius:999px;padding:1px 12px;font-size:14px;
+  }
+  .card .acts{margin-top:auto;padding-top:6px;border-top:1px dashed var(--line);
+    display:flex;gap:8px}
+  .card .acts .btn{flex:1}
+  .empty{
+    border:1.5px dashed var(--line);border-radius:var(--radius);padding:26px 18px;
+    text-align:center;color:var(--muted);background:var(--surface-2);font-size:15px;
+  }
+  .empty .btn{margin-top:12px}
+  .no-results{margin-top:30px}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13.5px}
+
+  /* ---------- responsive: tablet & phone ---------- */
+  @media (max-width:760px){
+    .backup .txt{flex-basis:100%}
+    .backup .acts{width:100%}
+    .backup .acts .btn{flex:1 1 44%}
+  }
+  @media (max-width:640px){
+    .wrap{padding:12px 12px 40px}
+    .hero{padding:20px 16px 18px;border-radius:20px}
+    .hero p{font-size:14.5px}
+    .stats{gap:8px}
+    .stat{flex:1 1 0;max-width:none;padding:7px 10px;min-width:0}
+    .stat b{font-size:20px}
+    .stat span{font-size:12.5px}
+    .hero-actions .btn{flex:1 1 44%}
+    .search input{min-height:50px;padding-inline-end:12px}
+    .chip{padding:7px 13px;font-size:14px}
+    .note{padding:11px 14px;font-size:14px}
+    .backup{padding:14px}
+    section.cat{margin-top:24px}
+    .cat-head h2{font-size:20px}
+    .cat-head .spacer{display:none}
+    .cat-head .acts{width:100%}
+    .cat-head .acts .btn{flex:1 1 auto}
+    .card{padding:14px}
+    .card h3{font-size:16.5px}
+  }
+  @media (max-width:420px){
+    .hero-actions .btn{flex:1 1 100%}
+    .backup .acts .btn{flex:1 1 100%}
+    .cat-head .acts .btn{flex:1 1 44%}
+    .stat span{font-size:12px}
+    .sheet{padding-inline:16px}
+    .sheet .row{flex-wrap:wrap}
+    .sheet .row .btn{flex:1 1 44%}
+  }
+  @media (max-width:340px){
+    .wrap{padding-inline:10px}
+    .hero{padding:18px 14px 16px}
+    .stats{flex-wrap:nowrap;gap:6px}
+    .stat{padding:6px 6px}
+    .stat b{font-size:18px}
+    .chip{padding:6px 11px}
+  }
+
+  /* ---------- modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(8,26,22,.55);z-index:50;
+    display:none;align-items:flex-end;justify-content:center;padding:0;
+  }
+  .overlay.open{display:flex}
+  .sheet{
+    background:var(--surface);width:100%;max-width:520px;max-height:92dvh;overflow:auto;
+    border-radius:22px 22px 0 0;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    animation:up .22s ease;
+  }
+  @media (min-width:640px){
+    .overlay{align-items:center;padding:20px}
+    .sheet{border-radius:22px;padding-bottom:22px}
+  }
+  @keyframes up{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){.sheet{animation:none}html{scroll-behavior:auto}}
+  .sheet h2{margin:0 0 16px;font-size:20px;font-weight:900}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .field input,.field select{
+    width:100%;min-height:50px;border:1px solid var(--line);border-radius:13px;
+    background:var(--surface-2);padding:9px 14px;font-size:16px;outline:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .field .hint{font-size:13px;color:var(--muted);margin-top:4px}
+  .field .err{display:none;color:var(--danger);font-size:13.5px;margin-top:4px;font-weight:700}
+  .field.invalid input{border-color:var(--danger)}
+  .field.invalid .err{display:block}
+  .sheet .row{display:flex;gap:10px;margin-top:20px}
+  .sheet .row .btn{flex:1;min-height:50px}
+  .sheet p.confirm-txt{margin:0;color:var(--muted);font-size:15.5px}
+
+  .toast{
+    position:fixed;inset-inline:0;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:60;display:flex;justify-content:center;pointer-events:none;padding:0 16px;
+  }
+  .toast div{
+    background:var(--teal-2);color:#eef6f2;border-radius:14px;padding:11px 20px;
+    font-weight:700;font-size:15px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);
+    transition:opacity .25s ease,transform .25s ease;max-width:100%;text-align:center;
+  }
+  .toast.show div{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>محصولات من</h1>
+    <p>هر محصول با دسته‌بندی، سال رسیپی و اسم استادش ثبت می‌شود؛ مثل اسلایس گردو دارچین، ۱۴۰۱، رضوی.</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-items">۰</b><span>محصول</span></div>
+      <div class="stat"><b id="stat-cats">۰</b><span>دسته‌بندی</span></div>
+      <div class="stat"><b id="stat-teachers">۰</b><span>استاد</span></div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-saffron" id="btn-add-item" type="button">+ افزودن محصول</button>
+      <button class="btn btn-ghost-light" id="btn-add-cat" type="button">+ دسته‌بندی جدید</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="search" type="search" placeholder="جستجو بر اساس اسم محصول، استاد یا سال…" aria-label="جستجو">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="فیلتر دسته‌بندی"></div>
+  </div>
+
+  <div class="note" id="sample-note">
+    <b>آیتم‌های اولیه نمونه‌اند.</b> هر کدام را می‌توانی ویرایش یا حذف کنی و محصول‌های واقعی خودت را اضافه کنی.
+  </div>
+
+  <div class="sync" id="sync-box">
+    <div class="sync-head">
+      <b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>همگام‌سازی با گیت‌هاب</b>
+      <span class="sync-status" id="sync-status">متصل نیست</span>
+    </div>
+    <div id="sync-body"></div>
+  </div>
+
+  <div class="backup">
+    <div class="txt">
+      <b>نگه‌داشتن روی گوشی <span class="dirty" id="dirty-badge">تغییرات جدید ذخیره نشده</span></b>
+      <span>«دانلود فایل صفحه» همین صفحه را با محصول‌های فعلی‌ات به‌صورت یک فایل روی گوشی ذخیره می‌کند تا هر وقت خواستی، بدون اینترنت و بدون اکانت، بازش کنی. «دانلود پشتیبان» هم فقط داده‌ها را نگه می‌دارد تا دفعه بعد اینجا واردشان کنی.</span>
+    </div>
+    <div class="acts">
+      <button class="btn btn-soft btn-sm" id="btn-download-page" type="button">دانلود فایل صفحه برای گوشی</button>
+      <button class="btn btn-outline btn-sm" id="btn-export" type="button">دانلود پشتیبان</button>
+      <button class="btn btn-outline btn-sm" id="btn-import" type="button">وارد کردن پشتیبان</button>
+      <button class="btn btn-outline btn-sm" id="btn-reset" type="button">بازگردانی نمونه‌ها</button>
+    </div>
+  </div>
+
+  <main id="content"></main>
+
+  <footer>دسته‌بندی محصولات — سنتی، مدرن، لوکس و هر دسته‌ای که خودت بسازی.</footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast" aria-live="polite"><div></div></div>
+
+<script>
+(function(){
+  "use strict";
+  var COLORS = ["#0e7a6d","#c77414","#7a4a9e","#b3372f","#2563a8","#a83272","#5b7a1e","#8a5a2b"];
+  var uid = 100;
+  function nextId(p){ uid += 1; return p + uid; }
+
+  function sampleData(){
+    return {
+      categories: [
+        {id:"c1", name:"سنتی"},
+        {id:"c2", name:"مدرن"},
+        {id:"c3", name:"لوکس"}
+      ],
+      items: [
+        {id:"i1", cat:"c1", name:"اسلایس گردو دارچین", year:"1401", teacher:"رضوی"},
+        {id:"i2", cat:"c1", name:"قطاب یزدی", year:"1400", teacher:"محمدی"},
+        {id:"i3", cat:"c1", name:"باقلوا پسته‌ای", year:"1402", teacher:"کریمی"},
+        {id:"i4", cat:"c2", name:"چیزکیک سن‌سباستین", year:"1403", teacher:"احمدی"},
+        {id:"i5", cat:"c2", name:"تارت لیمو", year:"1402", teacher:"رضوی"},
+        {id:"i6", cat:"c2", name:"موس شکلات تلخ", year:"1403", teacher:"موسوی"},
+        {id:"i7", cat:"c3", name:"ماکارون پسته و گل سرخ", year:"1403", teacher:"کریمی"},
+        {id:"i8", cat:"c3", name:"اپرا کیک", year:"1402", teacher:"احمدی"},
+        {id:"i9", cat:"c3", name:"تارت انجیر و عسل", year:"1404", teacher:"موسوی"}
+      ]
+    };
+  }
+
+  var embedded = window.__EMBEDDED_DATA__ ? sanitize(window.__EMBEDDED_DATA__) : null;
+  var state = embedded || sampleData();
+  var activeCat = "all";
+  var query = "";
+  var dirty = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var content = $("content"), chipsEl = $("chips"), overlay = $("overlay"), sheet = $("sheet");
+
+  function faNum(s){
+    return String(s).replace(/[0-9]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹"[d]; });
+  }
+  function enNum(s){
+    return String(s)
+      .replace(/[۰-۹]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+      .replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function catById(id){
+    for (var i=0;i<state.categories.length;i++) if (state.categories[i].id===id) return state.categories[i];
+    return null;
+  }
+  function catColor(id){
+    for (var i=0;i<state.categories.length;i++)
+      if (state.categories[i].id===id) return COLORS[i % COLORS.length];
+    return COLORS[0];
+  }
+  function itemsOf(catId){
+    return state.items.filter(function(it){ return it.cat===catId; });
+  }
+  function matches(it){
+    if (!query) return true;
+    var q = enNum(query.trim().toLowerCase());
+    if (!q) return true;
+    var cat = catById(it.cat);
+    var hay = (it.name + " " + it.teacher + " " + it.year + " " + faNum(it.year) + " " + (cat?cat.name:"")).toLowerCase();
+    return hay.indexOf(q) !== -1 || hay.indexOf(query.trim().toLowerCase()) !== -1;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.firstElementChild.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2800);
+  }
+  function markDirty(){
+    dirty = true;
+    $("dirty-badge").classList.add("show");
+    $("sample-note").style.display = "none";
+    scheduleSync();
+  }
+  function clearDirty(){
+    dirty = false;
+    $("dirty-badge").classList.remove("show");
+  }
+
+  /* ---------------- render ---------------- */
+  function render(){
+    $("stat-items").textContent = faNum(state.items.length);
+    $("stat-cats").textContent = faNum(state.categories.length);
+    var teachers = {};
+    state.items.forEach(function(it){ teachers[it.teacher] = true; });
+    $("stat-teachers").textContent = faNum(Object.keys(teachers).length);
+
+    if (activeCat !== "all" && !catById(activeCat)) activeCat = "all";
+
+    var chipsHtml = '<button type="button" class="chip" data-chip="all" aria-pressed="' + (activeCat==="all") + '">همه <span class="n">' + faNum(state.items.length) + "</span></button>";
+    state.categories.forEach(function(c){
+      chipsHtml += '<button type="button" class="chip" data-chip="' + esc(c.id) + '" aria-pressed="' + (activeCat===c.id) + '">' +
+        '<span class="dot" style="background:' + catColor(c.id) + '"></span>' + esc(c.name) +
+        ' <span class="n">' + faNum(itemsOf(c.id).length) + "</span></button>";
+    });
+    chipsEl.innerHTML = chipsHtml;
+
+    if (!state.categories.length){
+      content.innerHTML = '<div class="empty no-results">هنوز هیچ دسته‌بندی‌ای نداری.<br>' +
+        '<button type="button" class="btn btn-teal" data-act="add-cat">ساختن اولین دسته‌بندی</button></div>';
+      return;
+    }
+
+    var html = "", anyShown = false;
+    state.categories.forEach(function(c){
+      if (activeCat !== "all" && activeCat !== c.id) return;
+      var all = itemsOf(c.id);
+      var shown = all.filter(matches);
+      if (query && !shown.length) return;
+      anyShown = true;
+      html += '<section class="cat" aria-label="' + esc(c.name) + '">';
+      html += '<div class="cat-head"><h2><span class="dot" style="background:' + catColor(c.id) + ';width:13px;height:13px"></span>' +
+        esc(c.name) + '</h2><span class="count">' + faNum(all.length) + ' محصول</span><span class="spacer"></span>' +
+        '<span class="acts">' +
+        '<button type="button" class="btn btn-soft btn-sm" data-act="add-item" data-cat="' + esc(c.id) + '">+ محصول</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-act="edit-cat" data-cat="' + esc(c.id) + '">ویرایش دسته</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-act="del-cat" data-cat="' + esc(c.id) + '">حذف دسته</button>' +
+        "</span></div>";
+
+      if (!all.length){
+        html += '<div class="empty">این دسته هنوز محصولی ندارد.<br>' +
+          '<button type="button" class="btn btn-teal btn-sm" data-act="add-item" data-cat="' + esc(c.id) + '">افزودن محصول به «' + esc(c.name) + '»</button></div>';
+      } else {
+        html += '<div class="grid">';
+        shown.forEach(function(it){
+          html += '<article class="card">' +
+            '<span class="year-badge">سال رسیپی: ' + faNum(it.year) + "</span>" +
+            "<h3>" + esc(it.name) + "</h3>" +
+            '<div class="meta">' +
+              "<div>" + iconUser() + "<span>استاد: <b>" + esc(it.teacher) + "</b></span></div>" +
+            "</div>" +
+            '<div class="acts">' +
+              '<button type="button" class="btn btn-soft btn-sm" data-act="edit-item" data-id="' + esc(it.id) + '">ویرایش</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-act="del-item" data-id="' + esc(it.id) + '">حذف</button>' +
+            "</div></article>";
+        });
+        html += "</div>";
+      }
+      html += "</section>";
+    });
+
+    if (!anyShown){
+      html = '<div class="empty no-results">برای «' + esc(query) + '» چیزی پیدا نشد. اسم محصول، استاد یا سال دیگری را امتحان کن.</div>';
+    }
+    content.innerHTML = html;
+  }
+  function iconUser(){
+    return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>';
+  }
+
+  /* ---------------- modal helpers ---------------- */
+  function openSheet(html){
+    sheet.innerHTML = html;
+    overlay.classList.add("open");
+    var first = sheet.querySelector("input,select");
+    if (first) setTimeout(function(){ first.focus(); }, 60);
+  }
+  function closeSheet(){
+    overlay.classList.remove("open");
+    sheet.innerHTML = "";
+  }
+  overlay.addEventListener("click", function(e){ if (e.target === overlay) closeSheet(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && overlay.classList.contains("open")) closeSheet();
+  });
+
+  function fieldHtml(id, label, inner, hint, err){
+    return '<div class="field" id="f-' + id + '"><label for="' + id + '">' + label + "</label>" + inner +
+      (hint ? '<div class="hint">' + hint + "</div>" : "") +
+      '<div class="err">' + err + "</div></div>";
+  }
+  function setInvalid(id, bad){
+    var f = $("f-" + id);
+    if (f) f.classList.toggle("invalid", !!bad);
+    return !bad;
+  }
+
+  /* ---------------- category form ---------------- */
+  function catForm(cat){
+    var isEdit = !!cat;
+    openSheet(
+      "<h2>" + (isEdit ? "ویرایش دسته‌بندی" : "دسته‌بندی جدید") + "</h2>" +
+      fieldHtml("cat-name", "اسم دسته‌بندی",
+        '<input id="cat-name" type="text" maxlength="40" placeholder="مثلاً: سنتی، مدرن، لوکس…" value="' + (isEdit ? esc(cat.name) : "") + '">',
+        "", "اسم دسته‌بندی را وارد کن.") +
+      '<div class="row"><button type="button" class="btn btn-outline" id="m-cancel">انصراف</button>' +
+      '<button type="button" class="btn btn-teal" id="m-save">' + (isEdit ? "ذخیره" : "ساختن دسته") + "</button></div>"
+    );
+    $("m-cancel").onclick = closeSheet;
+    $("m-save").onclick = function(){
+      var name = $("cat-name").value.trim();
+      if (!setInvalid("cat-name", !name)) return;
+      var dup = state.categories.some(function(c){ return c.name === name && (!isEdit || c.id !== cat.id); });
+      if (dup){ toast("دسته‌ای با این اسم از قبل هست."); return; }
+      if (isEdit){ cat.name = name; toast("دسته‌بندی ویرایش شد."); }
+      else {
+        var nc = {id: nextId("c"), name: name};
+        state.categories.push(nc);
+        activeCat = nc.id;
+        toast("دسته «" + name + "» ساخته شد.");
+      }
+      markDirty(); closeSheet(); render();
+    };
+    $("cat-name").addEventListener("keydown", function(e){ if (e.key === "Enter") $("m-save").click(); });
+  }
+
+  /* ---------------- item form ---------------- */
+  function itemForm(item, presetCat){
+    if (!state.categories.length){ toast("اول یک دسته‌بندی بساز."); catForm(null); return; }
+    var isEdit = !!item;
+    var selCat = isEdit ? item.cat : (presetCat || (activeCat !== "all" ? activeCat : state.categories[0].id));
+    var options = state.categories.map(function(c){
+      return '<option value="' + esc(c.id) + '"' + (c.id === selCat ? " selected" : "") + ">" + esc(c.name) + "</option>";
+    }).join("");
+    openSheet(
+      "<h2>" + (isEdit ? "ویرایش محصول" : "محصول جدید") + "</h2>" +
+      fieldHtml("it-name", "اسم محصول",
+        '<input id="it-name" type="text" maxlength="80" placeholder="مثلاً: اسلایس گردو دارچین" value="' + (isEdit ? esc(item.name) : "") + '">',
+        "", "اسم محصول را وارد کن.") +
+      fieldHtml("it-cat", "دسته‌بندی",
+        '<select id="it-cat">' + options + "</select>", "", "") +
+      fieldHtml("it-year", "سال رسیپی",
+        '<input id="it-year" type="text" inputmode="numeric" maxlength="4" placeholder="۱۴۰۱" value="' + (isEdit ? faNum(item.year) : "") + '">',
+        "فقط سال کافی است؛ مثل ۱۴۰۱.", "سال باید چهاررقمی باشد؛ مثل ۱۴۰۱.") +
+      fieldHtml("it-teacher", "اسم استاد",
+        '<input id="it-teacher" type="text" maxlength="60" placeholder="مثلاً: رضوی" value="' + (isEdit ? esc(item.teacher) : "") + '">',
+        "استادی که این رسیپی را آموزش داده است.", "اسم استاد را وارد کن.") +
+      '<div class="row"><button type="button" class="btn btn-outline" id="m-cancel">انصراف</button>' +
+      '<button type="button" class="btn btn-teal" id="m-save">' + (isEdit ? "ذخیره" : "افزودن محصول") + "</button></div>"
+    );
+    $("m-cancel").onclick = closeSheet;
+    $("m-save").onclick = function(){
+      var name = $("it-name").value.trim();
+      var year = enNum($("it-year").value.trim());
+      var teacher = $("it-teacher").value.trim();
+      var ok = true;
+      ok = setInvalid("it-name", !name) && ok;
+      ok = setInvalid("it-year", !/^\d{4}$/.test(year)) && ok;
+      ok = setInvalid("it-teacher", !teacher) && ok;
+      if (!ok) return;
+      if (isEdit){
+        item.name = name; item.year = year; item.teacher = teacher; item.cat = $("it-cat").value;
+        toast("محصول ویرایش شد.");
+      } else {
+        state.items.push({id: nextId("i"), cat: $("it-cat").value, name: name, year: year, teacher: teacher});
+        toast("«" + name + "» اضافه شد.");
+      }
+      markDirty(); closeSheet(); render();
+    };
+  }
+
+  /* ---------------- confirm ---------------- */
+  function confirmBox(title, text, confirmLabel, onYes){
+    openSheet(
+      "<h2>" + esc(title) + '</h2><p class="confirm-txt">' + esc(text) + "</p>" +
+      '<div class="row"><button type="button" class="btn btn-outline" id="m-cancel">انصراف</button>' +
+      '<button type="button" class="btn btn-danger" id="m-yes">' + esc(confirmLabel) + "</button></div>"
+    );
+    $("m-cancel").onclick = closeSheet;
+    $("m-yes").onclick = function(){ closeSheet(); onYes(); };
+  }
+
+  /* ---------------- events ---------------- */
+  $("btn-add-item").onclick = function(){ itemForm(null, null); };
+  $("btn-add-cat").onclick = function(){ catForm(null); };
+  $("search").addEventListener("input", function(e){ query = e.target.value; render(); });
+
+  chipsEl.addEventListener("click", function(e){
+    var b = e.target.closest("[data-chip]");
+    if (!b) return;
+    activeCat = b.getAttribute("data-chip");
+    render();
+  });
+
+  content.addEventListener("click", function(e){
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-act");
+    var catId = b.getAttribute("data-cat");
+    var id = b.getAttribute("data-id");
+    if (act === "add-cat") catForm(null);
+    else if (act === "add-item") itemForm(null, catId);
+    else if (act === "edit-cat") catForm(catById(catId));
+    else if (act === "del-cat"){
+      var c = catById(catId), n = itemsOf(catId).length;
+      confirmBox("حذف دسته «" + c.name + "»؟",
+        n ? "این دسته " + faNum(n) + " محصول دارد و با حذف دسته، محصول‌هایش هم حذف می‌شوند." :
+            "این دسته خالی است و حذف می‌شود.",
+        "حذف دسته",
+        function(){
+          state.categories = state.categories.filter(function(x){ return x.id !== catId; });
+          state.items = state.items.filter(function(x){ return x.cat !== catId; });
+          if (activeCat === catId) activeCat = "all";
+          markDirty(); render(); toast("دسته حذف شد.");
+        });
+    }
+    else if (act === "edit-item"){
+      var it = state.items.filter(function(x){ return x.id === id; })[0];
+      if (it) itemForm(it, null);
+    }
+    else if (act === "del-item"){
+      var item = state.items.filter(function(x){ return x.id === id; })[0];
+      if (!item) return;
+      confirmBox("حذف «" + item.name + "»؟", "این محصول از فهرست حذف می‌شود.", "حذف محصول",
+        function(){
+          state.items = state.items.filter(function(x){ return x.id !== id; });
+          markDirty(); render(); toast("محصول حذف شد.");
+        });
+    }
+  });
+
+  /* ---------------- github sync ---------------- */
+  var GH_OWNER = "Nifamo", GH_REPO = "product-catalog-data", GH_PATH = "data.json", GH_BRANCH = "main";
+  var GH_API = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + GH_PATH;
+  var TOKEN_KEY = "product-catalog-gh-token";
+  var ghToken = null, ghSha = null, ghConnected = false;
+  var syncState = "off"; /* off | loading | saving | saved | error */
+  var syncError = "", lastSyncAt = null, typedToken = "";
+  var syncTimer = null, syncInFlight = false, syncQueued = false;
+
+  function tokenStoreGet(){
+    try { return window.localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
+  }
+  function tokenStoreSet(v){
+    try {
+      if (v) window.localStorage.setItem(TOKEN_KEY, v);
+      else window.localStorage.removeItem(TOKEN_KEY);
+    } catch (e) { /* storage unavailable: token stays in memory for this session */ }
+  }
+  function b64EncodeUtf8(str){
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000)
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64DecodeUtf8(b64){
+    var bin = atob(String(b64).replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function ghFetch(method, body){
+    var opts = {
+      method: method,
+      cache: "no-store",
+      headers: {
+        "Authorization": "Bearer " + ghToken,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    };
+    if (body !== undefined){
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    var url = GH_API + (method === "GET" ? "?ref=" + GH_BRANCH : "");
+    return fetch(url, opts);
+  }
+  function syncTimeText(){
+    if (!lastSyncAt) return "";
+    var d = lastSyncAt;
+    return faNum(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"));
+  }
+  function setSync(stateName, errMsg){
+    syncState = stateName;
+    syncError = errMsg || "";
+    renderSync();
+  }
+  function renderSync(){
+    var pill = $("sync-status"), body = $("sync-body");
+    if (!pill || !body) return;
+    var labels = {
+      off: ["متصل نیست", ""],
+      loading: ["در حال دریافت از گیت‌هاب…", "busy"],
+      saving: ["در حال ذخیره در گیت‌هاب…", "busy"],
+      saved: ["متصل — ذخیره شد" + (lastSyncAt ? "، ساعت " + syncTimeText() : ""), "ok"],
+      error: ["خطای همگام‌سازی", "err"]
+    };
+    var l = labels[syncState] || labels.off;
+    pill.textContent = l[0];
+    pill.className = "sync-status" + (l[1] ? " " + l[1] : "");
+
+    if (ghConnected && syncState !== "error"){
+      body.innerHTML =
+        "<p>داده‌ها در مخزن خصوصی <span class=\"mono\">" + GH_OWNER + "/" + GH_REPO + "</span> ذخیره می‌شوند و هر تغییری خودکار به گیت‌هاب فرستاده می‌شود؛ روی دستگاه دیگر کافی است همین صفحه را باز کنی تا آخرین نسخه را بگیرد.</p>" +
+        (lastSyncAt ? '<p class="last">آخرین همگام‌سازی: ساعت ' + syncTimeText() + "</p>" : "") +
+        '<div class="sync-acts">' +
+        '<button type="button" class="btn btn-soft btn-sm" id="sync-refresh">دریافت آخرین نسخه</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="sync-push">ارسال تغییرات</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect">قطع اتصال این دستگاه</button>' +
+        "</div>";
+      $("sync-refresh").onclick = function(){
+        if (dirty){
+          confirmBox("دریافت آخرین نسخه؟",
+            "تغییراتی داری که هنوز در گیت‌هاب ذخیره نشده‌اند و با دریافت نسخه گیت‌هاب از بین می‌روند.",
+            "دریافت و جایگزینی",
+            function(){ pullFromGitHub(true); });
+        } else pullFromGitHub(true);
+      };
+      $("sync-push").onclick = function(){
+        if (!dirty && syncState === "saved"){ toast("همه تغییرات قبلاً ذخیره شده‌اند."); return; }
+        pushToGitHub();
+      };
+      $("sync-disconnect").onclick = function(){
+        confirmBox("قطع اتصال این دستگاه؟",
+          "توکن از این مرورگر پاک می‌شود و این دستگاه دیگر با گیت‌هاب همگام نمی‌شود. داده‌های داخل گیت‌هاب سر جایشان می‌مانند.",
+          "قطع اتصال",
+          function(){
+            ghToken = null; ghSha = null; ghConnected = false; typedToken = "";
+            tokenStoreSet(null);
+            setSync("off");
+            toast("اتصال این دستگاه قطع شد.");
+          });
+      };
+      return;
+    }
+
+    body.innerHTML =
+      (syncState === "error" && syncError ? "<p><b>" + esc(syncError) + "</b></p>" : "") +
+      "<p>برای اینکه تغییر روی کامپیوتر و گوشی یکی شود، این دستگاه را یک بار به گیت‌هاب وصل کن. داده‌ها در مخزن خصوصی <span class=\"mono\">" + GH_OWNER + "/" + GH_REPO + "</span> می‌مانند. تا وقتی وصل نشده‌ای، صفحه با داده‌های نمونه/محلی کار می‌کند و چیزی همگام نمی‌شود.</p>" +
+      "<ol>" +
+      "<li>در گیت‌هاب یک <b>Fine-grained token</b> بساز: <a href=\"https://github.com/settings/personal-access-tokens/new?name=product-catalog-sync&target_name=" + GH_OWNER + "&contents=write\" target=\"_blank\" rel=\"noopener\">صفحه ساخت توکن</a></li>" +
+      "<li>در بخش <b>Repository access</b> گزینه <b>Only select repositories</b> را بزن و فقط <span class=\"mono\">" + GH_REPO + "</span> را انتخاب کن.</li>" +
+      "<li>در <b>Permissions</b> دسترسی <b>Contents</b> را روی <b>Read and write</b> بگذار و توکن را بساز.</li>" +
+      "<li>توکن را اینجا بچسبان؛ فقط روی همین دستگاه و همین مرورگر ذخیره می‌شود.</li>" +
+      "</ol>" +
+      '<div class="sync-form">' +
+      '<input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="توکن گیت‌هاب" value="' + esc(typedToken) + '">' +
+      '<button type="button" class="btn btn-teal" id="sync-connect">اتصال و دریافت داده‌ها</button>' +
+      "</div>";
+    $("sync-connect").onclick = function(){
+      var v = $("sync-token").value.trim();
+      typedToken = v;
+      if (!v){ toast("اول توکن را بچسبان."); return; }
+      ghToken = v;
+      tokenStoreSet(v);
+      pullFromGitHub(false);
+    };
+    $("sync-token").addEventListener("keydown", function(e){
+      if (e.key === "Enter") $("sync-connect").click();
+    });
+  }
+
+  function applyRemoteData(clean, sha){
+    state = clean;
+    ghSha = sha || null;
+    activeCat = "all"; query = ""; $("search").value = "";
+    $("sample-note").style.display = "none";
+    clearDirty();
+    render();
+  }
+  function pullFromGitHub(manual){
+    if (!ghToken) return;
+    setSync("loading");
+    ghFetch("GET").then(function(res){
+      if (res.status === 404){
+        /* data.json does not exist yet: create it from what is on screen */
+        ghSha = null;
+        return pushToGitHub(true);
+      }
+      if (!res.ok) throw new Error("http-" + res.status);
+      return res.json().then(function(json){
+        var clean = sanitize(JSON.parse(b64DecodeUtf8(json.content || "")));
+        if (!clean) throw new Error("bad-data");
+        ghConnected = true;
+        lastSyncAt = new Date();
+        applyRemoteData(clean, json.sha);
+        setSync("saved");
+        if (manual) toast("آخرین نسخه از گیت‌هاب دریافت شد.");
+      });
+    }).catch(function(err){
+      ghConnected = false;
+      var msg = "دریافت از گیت‌هاب ممکن نشد؛ اینترنت را بررسی کن و دوباره تلاش کن.";
+      if (String(err && err.message).indexOf("http-401") === 0 || String(err && err.message).indexOf("http-403") === 0)
+        msg = "توکن پذیرفته نشد؛ مطمئن شو توکن درست است، منقضی نشده و به مخزن " + GH_REPO + " دسترسی Contents دارد.";
+      else if (String(err && err.message) === "bad-data")
+        msg = "فایل داده در گیت‌هاب خوانا نیست؛ از پشتیبان استفاده کن یا فایل را در گیت‌هاب بررسی کن.";
+      setSync("error", msg);
+    });
+  }
+  function scheduleSync(){
+    if (!ghToken || !ghConnected) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){ pushToGitHub(); }, 1000);
+  }
+  function pushToGitHub(isCreate){
+    if (!ghToken) return Promise.resolve();
+    if (syncInFlight){ syncQueued = true; return Promise.resolve(); }
+    syncInFlight = true;
+    setSync("saving");
+    var payload = {
+      app: "product-categories",
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      categories: state.categories,
+      items: state.items
+    };
+    var body = {
+      message: "به‌روزرسانی محصولات",
+      content: b64EncodeUtf8(JSON.stringify(payload, null, 2)),
+      branch: GH_BRANCH
+    };
+    if (ghSha) body.sha = ghSha;
+    return ghFetch("PUT", body).then(function(res){
+      if (res.status === 409 || res.status === 422){
+        /* another device saved first: take the latest version */
+        syncInFlight = false;
+        toast("دستگاه دیگری داده‌ها را تغییر داده بود؛ آخرین نسخه از گیت‌هاب دریافت شد.");
+        return pullFromGitHub(false);
+      }
+      if (!res.ok) throw new Error("http-" + res.status);
+      return res.json().then(function(json){
+        ghSha = (json.content && json.content.sha) || ghSha;
+        ghConnected = true;
+        lastSyncAt = new Date();
+        $("sample-note").style.display = "none";
+        clearDirty();
+        setSync("saved");
+        if (isCreate) toast("به گیت‌هاب وصل شدی و داده‌ها ذخیره شدند.");
+      });
+    }).catch(function(err){
+      var msg = "ذخیره در گیت‌هاب ممکن نشد؛ تغییرات روی همین صفحه مانده‌اند و با دکمه «ارسال تغییرات» می‌توانی دوباره تلاش کنی.";
+      if (String(err && err.message).indexOf("http-401") === 0 || String(err && err.message).indexOf("http-403") === 0)
+        msg = "توکن اجازه نوشتن ندارد؛ دسترسی Contents توکن باید Read and write باشد.";
+      else if (String(err && err.message).indexOf("http-404") === 0)
+        msg = "مخزن " + GH_REPO + " با این توکن پیدا نشد؛ در ساخت توکن همین مخزن را انتخاب کن.";
+      dirty = true;
+      $("dirty-badge").classList.add("show");
+      if (!ghConnected){ setSync("error", msg); }
+      else { syncError = msg; setSync("error", msg); ghConnected = true; renderSyncConnectedError(); }
+    }).then(function(){
+      syncInFlight = false;
+      if (syncQueued){
+        syncQueued = false;
+        if (dirty && ghConnected) pushToGitHub();
+      }
+    });
+  }
+  function renderSyncConnectedError(){
+    /* keep the connected actions available alongside the error message */
+    var body = $("sync-body");
+    if (!body) return;
+    body.innerHTML =
+      "<p><b>" + esc(syncError) + "</b></p>" +
+      '<div class="sync-acts">' +
+      '<button type="button" class="btn btn-teal btn-sm" id="sync-retry">تلاش دوباره برای ذخیره</button>' +
+      '<button type="button" class="btn btn-soft btn-sm" id="sync-refresh2">دریافت آخرین نسخه</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect2">قطع اتصال این دستگاه</button>' +
+      "</div>";
+    $("sync-retry").onclick = function(){ pushToGitHub(); };
+    $("sync-refresh2").onclick = function(){ pullFromGitHub(true); };
+    $("sync-disconnect2").onclick = function(){
+      ghToken = null; ghSha = null; ghConnected = false; typedToken = "";
+      tokenStoreSet(null);
+      setSync("off");
+      toast("اتصال این دستگاه قطع شد.");
+    };
+  }
+  function initSync(){
+    ghToken = tokenStoreGet();
+    if (ghToken){
+      renderSync();
+      pullFromGitHub(false);
+    } else {
+      setSync("off");
+    }
+  }
+
+  /* ---------------- backup ---------------- */
+  $("btn-export").onclick = function(){
+    var payload = {
+      app: "product-categories",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      categories: state.categories,
+      items: state.items
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var d = new Date();
+    a.href = url;
+    a.download = "products-backup-" + d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0") + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    clearDirty();
+    toast("فایل پشتیبان دانلود شد؛ روی گوشی نگهش دار.");
+  };
+
+  $("btn-download-page").onclick = function(){
+    var clone = document.documentElement.cloneNode(true);
+    var ov = clone.querySelector("#overlay");
+    if (ov){
+      ov.classList.remove("open");
+      var sh = ov.querySelector("#sheet");
+      if (sh) sh.innerHTML = "";
+    }
+    var t = clone.querySelector("#toast");
+    if (t){
+      t.classList.remove("show");
+      if (t.firstElementChild) t.firstElementChild.textContent = "";
+    }
+    var db = clone.querySelector("#dirty-badge");
+    if (db) db.classList.remove("show");
+    var s = clone.querySelector("#search");
+    if (s) s.removeAttribute("value");
+    var sb = clone.querySelector("#sync-body");
+    if (sb) sb.innerHTML = "";
+    var ss = clone.querySelector("#sync-status");
+    if (ss){ ss.textContent = "متصل نیست"; ss.className = "sync-status"; }
+    var scripts = clone.querySelectorAll("script");
+    for (var i = scripts.length - 1; i >= 0; i--){
+      if (scripts[i].textContent.indexOf("window.__EMBEDDED_DATA__") === 0) scripts[i].remove();
+    }
+    var data = JSON.stringify({categories: state.categories, items: state.items})
+      .replace(/</g, "\\u003c");
+    var embed = document.createElement("script");
+    embed.textContent = "window.__EMBEDDED_DATA__ = " + data + ";";
+    var rest = clone.querySelectorAll("script");
+    var main = rest[rest.length - 1];
+    main.parentNode.insertBefore(embed, main);
+    var blob = new Blob(["<!doctype html>\n" + clone.outerHTML], {type: "text/html;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "my-products.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    clearDirty();
+    toast("فایل صفحه دانلود شد؛ روی گوشی نگهش دار و هر وقت خواستی بازش کن.");
+  };
+
+  var pendingImport = null;
+  $("btn-import").onclick = function(){
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "application/json,.json";
+    input.setAttribute("aria-label", "انتخاب فایل پشتیبان");
+    input.style.display = "none";
+    document.body.appendChild(input);
+    input.addEventListener("change", function(){
+      var file = input.files && input.files[0];
+      input.remove();
+      if (!file) return;
+      handleImportFile(file);
+    });
+    input.click();
+  };
+  function handleImportFile(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var data;
+      try { data = JSON.parse(String(reader.result)); }
+      catch (err){ toast("این فایل پشتیبان معتبر نیست."); return; }
+      var clean = sanitize(data);
+      if (!clean){ toast("این فایل پشتیبان معتبر نیست."); return; }
+      pendingImport = clean;
+      confirmBox("وارد کردن پشتیبان؟",
+        "فهرست فعلی با " + faNum(clean.categories.length) + " دسته و " + faNum(clean.items.length) +
+        " محصولِ داخل فایل پشتیبان جایگزین می‌شود.",
+        "وارد کردن",
+        function(){
+          state = pendingImport;
+          pendingImport = null;
+          activeCat = "all"; query = ""; $("search").value = "";
+          $("sample-note").style.display = "none";
+          render(); markDirty();
+          toast("پشتیبان وارد شد.");
+        });
+    };
+    reader.onerror = function(){ toast("خواندن فایل ممکن نشد."); };
+    reader.readAsText(file);
+  }
+
+  function sanitize(data){
+    if (!data || !Array.isArray(data.categories) || !Array.isArray(data.items)) return null;
+    var cats = [], seen = {};
+    data.categories.forEach(function(c){
+      if (!c || typeof c.name !== "string" || !c.name.trim()) return;
+      var id = (typeof c.id === "string" && c.id && !seen[c.id]) ? c.id : nextId("c");
+      seen[id] = true;
+      cats.push({id: id, name: c.name.trim().slice(0, 40)});
+    });
+    if (!cats.length) return null;
+    var items = [];
+    data.items.forEach(function(it){
+      if (!it || typeof it.name !== "string" || !it.name.trim()) return;
+      if (!seen[it.cat]) return;
+      var year = enNum(String(it.year || "").trim());
+      if (!/^\d{4}$/.test(year)) return;
+      items.push({
+        id: (typeof it.id === "string" && it.id) ? it.id : nextId("i"),
+        cat: it.cat,
+        name: it.name.trim().slice(0, 80),
+        year: year,
+        teacher: (typeof it.teacher === "string" && it.teacher.trim()) ? it.teacher.trim().slice(0, 60) : "—"
+      });
+    });
+    return {categories: cats, items: items};
+  }
+
+  $("btn-reset").onclick = function(){
+    confirmBox("بازگردانی نمونه‌ها؟",
+      "همه دسته‌ها و محصول‌های فعلی پاک می‌شوند و نمونه‌های اولیه (سنتی، مدرن، لوکس) برمی‌گردند.",
+      "بازگردانی",
+      function(){
+        state = sampleData();
+        activeCat = "all"; query = ""; $("search").value = "";
+        markDirty();
+        $("sample-note").style.display = "";
+        render();
+        toast("نمونه‌های اولیه برگشتند.");
+      });
+  };
+
+  if (embedded) $("sample-note").style.display = "none";
+  render();
+  initSync();
+})();
+</script>
+</body>
+</html>
