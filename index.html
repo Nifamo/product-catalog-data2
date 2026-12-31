@@ -115,6 +115,25 @@
   .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
   .chip[aria-pressed="true"] .n{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
   .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  /* in edit mode each category chip up top carries its own edit / delete */
+  .chip-group{
+    display:inline-flex;align-items:stretch;border:1px solid var(--line);
+    background:var(--surface);border-radius:999px;overflow:hidden;max-width:100%;
+  }
+  .chip-group .chip{border:0;border-radius:0;background:transparent;min-width:0}
+  .chip-group .chip[aria-pressed="true"]{background:transparent}
+  .chip-group.active{background:var(--teal);border-color:var(--teal)}
+  .chip-act{
+    flex:none;width:42px;min-height:42px;border:0;padding:0;background:transparent;
+    border-inline-start:1px solid var(--line);color:var(--muted);
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .chip-act:active{background:var(--surface-2)}
+  .chip-act.del{color:var(--danger)}
+  .chip-group.active .chip-act{color:#fff;border-inline-start-color:rgba(255,255,255,.35)}
+  .chip-group.active .chip-act.del{color:#ffd9d4}
+  .chip-group.active .chip-act:active{background:rgba(255,255,255,.14)}
+  @media (pointer:coarse){.chip-act{min-height:46px;width:44px}}
 
   /* ---------- github sync ---------- */
   .sync{
@@ -504,9 +523,21 @@
 
     var chipsHtml = '<button type="button" class="chip" data-chip="all" aria-pressed="' + (activeCat==="all") + '">همه <span class="n">' + faNum(state.items.length) + "</span></button>";
     state.categories.forEach(function(c){
-      chipsHtml += '<button type="button" class="chip" data-chip="' + esc(c.id) + '" aria-pressed="' + (activeCat===c.id) + '">' +
+      var chipBtn = '<button type="button" class="chip" data-chip="' + esc(c.id) + '" aria-pressed="' + (activeCat===c.id) + '">' +
         '<span class="dot" style="background:' + catColor(c.id) + '"></span>' + esc(c.name) +
         ' <span class="n">' + faNum(itemsOf(c.id).length) + "</span></button>";
+      if (editMode){
+        /* edit / delete right on the chip up top, so a category can be
+           changed from the filter row without scrolling to its section */
+        chipsHtml += '<span class="chip-group' + (activeCat===c.id ? " active" : "") + '">' + chipBtn +
+          '<button type="button" class="chip-act" data-chip-act="edit-cat" data-cat="' + esc(c.id) +
+            '" aria-label="ویرایش دسته «' + esc(c.name) + '»" title="ویرایش دسته">' + iconPencil() + "</button>" +
+          '<button type="button" class="chip-act del" data-chip-act="del-cat" data-cat="' + esc(c.id) +
+            '" aria-label="حذف دسته «' + esc(c.name) + '»" title="حذف دسته">' + iconTrash() + "</button>" +
+          "</span>";
+      } else {
+        chipsHtml += chipBtn;
+      }
     });
     chipsEl.innerHTML = chipsHtml;
 
@@ -561,6 +592,12 @@
       html = '<div class="empty no-results">برای «' + esc(query) + '» چیزی پیدا نشد. اسم محصول، استاد یا سال دیگری را امتحان کن.</div>';
     }
     content.innerHTML = html;
+  }
+  function iconPencil(){
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+  }
+  function iconTrash(){
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>';
   }
   function iconUser(){
     return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>';
@@ -693,6 +730,21 @@
     $("m-cancel").onclick = closeSheet;
     $("m-yes").onclick = function(){ closeSheet(); onYes(); };
   }
+  function deleteCategory(catId){
+    var c = catById(catId);
+    if (!c) return;
+    var n = itemsOf(catId).length;
+    confirmBox("حذف دسته «" + c.name + "»؟",
+      n ? "این دسته " + faNum(n) + " محصول دارد و با حذف دسته، محصول‌هایش هم حذف می‌شوند." :
+          "این دسته خالی است و حذف می‌شود.",
+      "حذف دسته",
+      function(){
+        state.categories = state.categories.filter(function(x){ return x.id !== catId; });
+        state.items = state.items.filter(function(x){ return x.cat !== catId; });
+        if (activeCat === catId) activeCat = "all";
+        markDirty(); render(); toast("دسته حذف شد.");
+      });
+  }
 
   /* ---------------- events ---------------- */
   $("btn-add-item").onclick = function(){ itemForm(null, null); };
@@ -710,12 +762,19 @@
     this.setAttribute("aria-pressed", String(editMode));
     this.className = "btn btn-sm " + (editMode ? "btn-saffron" : "btn-outline");
     $("edit-mode-label").textContent = editMode ? "پایان ویرایش" : "ویرایش فهرست";
-    $("edit-hint").textContent = editMode ? "حالا زیر هر محصول دکمه ویرایش و حذف هست." : "";
+    $("edit-hint").textContent = editMode ? "حالا کنار اسم هر دسته‌بندی بالای صفحه و زیر هر محصول دکمه ویرایش و حذف هست." : "";
     render();
   };
   $("search").addEventListener("input", function(e){ query = e.target.value; render(); });
 
   chipsEl.addEventListener("click", function(e){
+    var actBtn = e.target.closest("[data-chip-act]");
+    if (actBtn){
+      var catId = actBtn.getAttribute("data-cat");
+      if (actBtn.getAttribute("data-chip-act") === "edit-cat") catForm(catById(catId));
+      else deleteCategory(catId);
+      return;
+    }
     var b = e.target.closest("[data-chip]");
     if (!b) return;
     activeCat = b.getAttribute("data-chip");
@@ -731,19 +790,7 @@
     if (act === "add-cat") catForm(null);
     else if (act === "add-item") itemForm(null, catId);
     else if (act === "edit-cat") catForm(catById(catId));
-    else if (act === "del-cat"){
-      var c = catById(catId), n = itemsOf(catId).length;
-      confirmBox("حذف دسته «" + c.name + "»؟",
-        n ? "این دسته " + faNum(n) + " محصول دارد و با حذف دسته، محصول‌هایش هم حذف می‌شوند." :
-            "این دسته خالی است و حذف می‌شود.",
-        "حذف دسته",
-        function(){
-          state.categories = state.categories.filter(function(x){ return x.id !== catId; });
-          state.items = state.items.filter(function(x){ return x.cat !== catId; });
-          if (activeCat === catId) activeCat = "all";
-          markDirty(); render(); toast("دسته حذف شد.");
-        });
-    }
+    else if (act === "del-cat") deleteCategory(catId);
     else if (act === "edit-item"){
       var it = state.items.filter(function(x){ return x.id === id; })[0];
       if (it) itemForm(it, null);
