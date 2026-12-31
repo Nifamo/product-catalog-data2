@@ -56,8 +56,21 @@
       linear-gradient(135deg,var(--teal-2),var(--teal));
     padding:26px 22px 22px; box-shadow:var(--shadow);
   }
+  .hero-top{display:flex;align-items:flex-start;gap:12px}
+  .hero-top .hero-txt{flex:1;min-width:0}
   .hero h1{margin:0 0 4px;font-size:clamp(24px,5.4vw,36px);font-weight:900;line-height:1.35}
   .hero p{margin:0;color:#cfe2da;font-size:15px;max-width:560px}
+  .menu-btn{
+    position:relative;flex:none;width:48px;height:48px;border-radius:14px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);
+  }
+  .menu-btn:active{transform:scale(.97)}
+  .menu-dot{
+    display:none;position:absolute;top:8px;inset-inline-end:8px;width:10px;height:10px;
+    border-radius:50%;background:var(--saffron);border:2px solid rgba(255,255,255,.85);
+  }
+  .menu-dot.show{display:block}
   .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
   .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
     border-radius:14px;padding:8px 16px;flex:1 1 92px;max-width:170px}
@@ -144,21 +157,57 @@
   .sync-form input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
   .sync-acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
   .sync .last{font-size:13.5px}
+  /* connected: slim auto-sync bar instead of the big setup box */
+  .sync.compact{padding:9px 14px;border-radius:14px;box-shadow:none}
+  .sync.compact .sync-head b{font-size:14.5px}
+  .sync.compact .sync-status{font-size:12.5px;padding:1px 11px}
+  .sync.compact .sync-acts{margin-top:10px}
+  .sync.compact p{margin-top:9px;font-size:14px}
+  #sync-body:empty{display:none}
+  .sync-settings{
+    margin-inline-start:auto;background:none;border:none;color:var(--muted);
+    font-size:13.5px;font-weight:700;padding:6px 4px;min-height:36px;
+  }
+  .sync-settings:hover{color:var(--teal)}
+  @media (prefers-color-scheme: dark){.sync-settings:hover{color:#9fd8cb}}
   @media (max-width:640px){
     .sync{padding:14px}
     .sync-form .btn{flex:1 1 100%}
     .sync-acts .btn{flex:1 1 44%}
   }
 
-  /* ---------- backup ---------- */
-  .backup{
-    margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    padding:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;box-shadow:var(--shadow);
+  /* ---------- hamburger menu (backup lives in here) ---------- */
+  .menu-backdrop{
+    position:fixed;inset:0;background:rgba(8,26,22,.5);z-index:40;
+    opacity:0;pointer-events:none;transition:opacity .2s ease;
   }
-  .backup .txt{flex:1 1 240px}
-  .backup .txt b{display:block;font-size:16px}
+  .menu-backdrop.open{opacity:1;pointer-events:auto}
+  .menu-panel{
+    position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:41;
+    width:min(360px,88vw);background:var(--surface);color:var(--ink);
+    box-shadow:var(--shadow);overflow:auto;
+    padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-110%);transition:transform .24s ease;
+    visibility:hidden;
+  }
+  .menu-panel.open{transform:none;visibility:visible}
+  @media (prefers-reduced-motion:reduce){.menu-panel,.menu-backdrop{transition:none}}
+  .menu-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .menu-head b{font-size:18px;font-weight:900;flex:1}
+  .menu-close{
+    flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;
+  }
   .backup .txt span{color:var(--muted);font-size:14px}
-  .backup .acts{display:flex;flex-wrap:wrap;gap:9px}
+  .backup .txt .dirty{margin-bottom:8px}
+  .backup .txt span:last-child{display:block}
+  .backup .acts{display:grid;gap:9px;margin-top:16px}
+  .backup .acts .btn{width:100%;min-height:48px}
+
+  /* ---------- edit mode toggle ---------- */
+  .list-tools{display:flex;align-items:center;gap:10px}
+  .list-tools .hint{color:var(--muted);font-size:13.5px;flex:1;min-width:0}
+  body.editing .card{border-color:color-mix(in srgb,var(--saffron) 55%,transparent)}
   .dirty{display:none;background:var(--danger-soft);color:var(--danger);
     border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
   .dirty.show{display:inline-block}
@@ -202,11 +251,6 @@
   footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13.5px}
 
   /* ---------- responsive: tablet & phone ---------- */
-  @media (max-width:760px){
-    .backup .txt{flex-basis:100%}
-    .backup .acts{width:100%}
-    .backup .acts .btn{flex:1 1 44%}
-  }
   @media (max-width:640px){
     .wrap{padding:12px 12px 40px}
     .hero{padding:20px 16px 18px;border-radius:20px}
@@ -219,7 +263,6 @@
     .search input{min-height:50px;padding-inline-end:12px}
     .chip{padding:7px 13px;font-size:14px}
     .note{padding:11px 14px;font-size:14px}
-    .backup{padding:14px}
     section.cat{margin-top:24px}
     .cat-head h2{font-size:20px}
     .cat-head .spacer{display:none}
@@ -230,7 +273,6 @@
   }
   @media (max-width:420px){
     .hero-actions .btn{flex:1 1 100%}
-    .backup .acts .btn{flex:1 1 100%}
     .cat-head .acts .btn{flex:1 1 44%}
     .stat span{font-size:12px}
     .sheet{padding-inline:16px}
@@ -295,8 +337,16 @@
 <div class="wrap">
 
   <header class="hero">
-    <h1>محصولات من</h1>
-    <p>هر محصول با دسته‌بندی، سال رسیپی و اسم استادش ثبت می‌شود؛ مثل اسلایس گردو دارچین، ۱۴۰۱، رضوی.</p>
+    <div class="hero-top">
+      <div class="hero-txt">
+        <h1>محصولات من</h1>
+        <p>هر محصول با دسته‌بندی، سال رسیپی و اسم استادش ثبت می‌شود؛ مثل اسلایس گردو دارچین، ۱۴۰۱، رضوی.</p>
+      </div>
+      <button class="menu-btn" id="btn-menu" type="button" aria-label="منو" aria-expanded="false" aria-controls="menu-panel">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="menu-dot" id="menu-dot" aria-hidden="true"></span>
+      </button>
+    </div>
     <div class="stats">
       <div class="stat"><b id="stat-items">۰</b><span>محصول</span></div>
       <div class="stat"><b id="stat-cats">۰</b><span>دسته‌بندی</span></div>
@@ -314,6 +364,13 @@
       <input id="search" type="search" placeholder="جستجو بر اساس اسم محصول، استاد یا سال…" aria-label="جستجو">
     </div>
     <div class="chips" id="chips" role="group" aria-label="فیلتر دسته‌بندی"></div>
+    <div class="list-tools">
+      <span class="hint" id="edit-hint"></span>
+      <button class="btn btn-outline btn-sm" id="btn-edit-mode" type="button" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span id="edit-mode-label">ویرایش فهرست</span>
+      </button>
+    </div>
   </div>
 
   <div class="note" id="sample-note">
@@ -322,29 +379,39 @@
 
   <div class="sync" id="sync-box">
     <div class="sync-head">
-      <b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>همگام‌سازی با گیت‌هاب</b>
+      <b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="sync-title-text">همگام‌سازی با گیت‌هاب</span></b>
       <span class="sync-status" id="sync-status">متصل نیست</span>
+      <button type="button" class="sync-settings" id="sync-settings" aria-expanded="false" hidden>تنظیمات</button>
     </div>
     <div id="sync-body"></div>
-  </div>
-
-  <div class="backup">
-    <div class="txt">
-      <b>نگه‌داشتن روی گوشی <span class="dirty" id="dirty-badge">تغییرات جدید ذخیره نشده</span></b>
-      <span>«دانلود فایل صفحه» همین صفحه را با محصول‌های فعلی‌ات به‌صورت یک فایل روی گوشی ذخیره می‌کند تا هر وقت خواستی، بدون اینترنت و بدون اکانت، بازش کنی. «دانلود پشتیبان» هم فقط داده‌ها را نگه می‌دارد تا دفعه بعد اینجا واردشان کنی.</span>
-    </div>
-    <div class="acts">
-      <button class="btn btn-soft btn-sm" id="btn-download-page" type="button">دانلود فایل صفحه برای گوشی</button>
-      <button class="btn btn-outline btn-sm" id="btn-export" type="button">دانلود پشتیبان</button>
-      <button class="btn btn-outline btn-sm" id="btn-import" type="button">وارد کردن پشتیبان</button>
-      <button class="btn btn-outline btn-sm" id="btn-reset" type="button">بازگردانی نمونه‌ها</button>
-    </div>
   </div>
 
   <main id="content"></main>
 
   <footer>دسته‌بندی محصولات — سنتی، مدرن، لوکس و هر دسته‌ای که خودت بسازی.</footer>
 </div>
+
+<div class="menu-backdrop" id="menu-backdrop"></div>
+<aside class="menu-panel" id="menu-panel" aria-label="منو" aria-hidden="true">
+  <div class="menu-head">
+    <b>نگه‌داشتن روی گوشی</b>
+    <button class="menu-close" id="btn-menu-close" type="button" aria-label="بستن منو">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="backup">
+    <div class="txt">
+      <span class="dirty" id="dirty-badge">تغییرات جدید ذخیره نشده</span>
+      <span>«دانلود فایل صفحه» همین صفحه را با محصول‌های فعلی‌ات به‌صورت یک فایل روی گوشی ذخیره می‌کند تا هر وقت خواستی، بدون اینترنت و بدون اکانت، بازش کنی. «دانلود پشتیبان» هم فقط داده‌ها را نگه می‌دارد تا دفعه بعد اینجا واردشان کنی.</span>
+    </div>
+    <div class="acts">
+      <button class="btn btn-soft" id="btn-download-page" type="button">دانلود فایل صفحه برای گوشی</button>
+      <button class="btn btn-outline" id="btn-export" type="button">دانلود پشتیبان</button>
+      <button class="btn btn-outline" id="btn-import" type="button">وارد کردن پشتیبان</button>
+      <button class="btn btn-outline" id="btn-reset" type="button">بازگردانی نمونه‌ها</button>
+    </div>
+  </div>
+</aside>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true">
   <div class="sheet" id="sheet"></div>
@@ -384,6 +451,7 @@
   var activeCat = "all";
   var query = "";
   var dirty = false;
+  var editMode = false;
 
   var $ = function(id){ return document.getElementById(id); };
   var content = $("content"), chipsEl = $("chips"), overlay = $("overlay"), sheet = $("sheet");
@@ -433,12 +501,14 @@
   function markDirty(){
     dirty = true;
     $("dirty-badge").classList.add("show");
+    $("menu-dot").classList.add("show");
     $("sample-note").style.display = "none";
     scheduleSync();
   }
   function clearDirty(){
     dirty = false;
     $("dirty-badge").classList.remove("show");
+    $("menu-dot").classList.remove("show");
   }
 
   /* ---------------- render ---------------- */
@@ -477,8 +547,9 @@
         esc(c.name) + '</h2><span class="count">' + faNum(all.length) + ' محصول</span><span class="spacer"></span>' +
         '<span class="acts">' +
         '<button type="button" class="btn btn-soft btn-sm" data-act="add-item" data-cat="' + esc(c.id) + '">+ محصول</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-act="edit-cat" data-cat="' + esc(c.id) + '">ویرایش دسته</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-act="del-cat" data-cat="' + esc(c.id) + '">حذف دسته</button>' +
+        (editMode ?
+          '<button type="button" class="btn btn-outline btn-sm" data-act="edit-cat" data-cat="' + esc(c.id) + '">ویرایش دسته</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-act="del-cat" data-cat="' + esc(c.id) + '">حذف دسته</button>' : "") +
         "</span></div>";
 
       if (!all.length){
@@ -493,10 +564,12 @@
             '<div class="meta">' +
               "<div>" + iconUser() + "<span>استاد: <b>" + esc(it.teacher) + "</b></span></div>" +
             "</div>" +
-            '<div class="acts">' +
-              '<button type="button" class="btn btn-soft btn-sm" data-act="edit-item" data-id="' + esc(it.id) + '">ویرایش</button>' +
-              '<button type="button" class="btn btn-outline btn-sm" data-act="del-item" data-id="' + esc(it.id) + '">حذف</button>' +
-            "</div></article>";
+            (editMode ?
+              '<div class="acts">' +
+                '<button type="button" class="btn btn-soft btn-sm" data-act="edit-item" data-id="' + esc(it.id) + '">ویرایش</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-act="del-item" data-id="' + esc(it.id) + '">حذف</button>' +
+              "</div>" : "") +
+            "</article>";
         });
         html += "</div>";
       }
@@ -525,8 +598,24 @@
   }
   overlay.addEventListener("click", function(e){ if (e.target === overlay) closeSheet(); });
   document.addEventListener("keydown", function(e){
-    if (e.key === "Escape" && overlay.classList.contains("open")) closeSheet();
+    if (e.key !== "Escape") return;
+    if (overlay.classList.contains("open")) closeSheet();
+    else closeMenu();
   });
+
+  /* ---------------- hamburger menu ---------------- */
+  function openMenu(){
+    $("menu-panel").classList.add("open");
+    $("menu-panel").setAttribute("aria-hidden", "false");
+    $("menu-backdrop").classList.add("open");
+    $("btn-menu").setAttribute("aria-expanded", "true");
+  }
+  function closeMenu(){
+    $("menu-panel").classList.remove("open");
+    $("menu-panel").setAttribute("aria-hidden", "true");
+    $("menu-backdrop").classList.remove("open");
+    $("btn-menu").setAttribute("aria-expanded", "false");
+  }
 
   function fieldHtml(id, label, inner, hint, err){
     return '<div class="field" id="f-' + id + '"><label for="' + id + '">' + label + "</label>" + inner +
@@ -627,6 +716,22 @@
   /* ---------------- events ---------------- */
   $("btn-add-item").onclick = function(){ itemForm(null, null); };
   $("btn-add-cat").onclick = function(){ catForm(null); };
+  $("btn-menu").onclick = openMenu;
+  $("btn-menu-close").onclick = closeMenu;
+  $("menu-backdrop").onclick = closeMenu;
+  /* any action picked from the menu closes it first */
+  $("menu-panel").addEventListener("click", function(e){
+    if (e.target.closest(".backup .acts .btn")) closeMenu();
+  });
+  $("btn-edit-mode").onclick = function(){
+    editMode = !editMode;
+    document.body.classList.toggle("editing", editMode);
+    this.setAttribute("aria-pressed", String(editMode));
+    this.className = "btn btn-sm " + (editMode ? "btn-saffron" : "btn-outline");
+    $("edit-mode-label").textContent = editMode ? "پایان ویرایش" : "ویرایش فهرست";
+    $("edit-hint").textContent = editMode ? "حالا زیر هر محصول دکمه ویرایش و حذف هست." : "";
+    render();
+  };
   $("search").addEventListener("input", function(e){ query = e.target.value; render(); });
 
   chipsEl.addEventListener("click", function(e){
@@ -679,8 +784,10 @@
   var TOKEN_KEY = "product-catalog-gh-token";
   var ghToken = null, ghSha = null, ghConnected = false;
   var syncState = "off"; /* off | loading | saving | saved | error */
-  var syncError = "", lastSyncAt = null, typedToken = "";
+  var syncError = "", syncErrorKind = "", lastSyncAt = null, typedToken = "";
   var syncTimer = null, syncInFlight = false, syncQueued = false;
+  var syncExpanded = false, pullInFlight = false, lastPullCheckAt = 0;
+  var retryTimer = null, retryDelay = 10000;
 
   function tokenStoreGet(){
     try { return window.localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
@@ -716,6 +823,8 @@
     if (body !== undefined){
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
+      /* let a save finish even if the page is closed right after an edit */
+      if (method === "PUT" && opts.body.length < 60000) opts.keepalive = true;
     }
     var url = GH_API + (method === "GET" ? "?ref=" + GH_BRANCH : "");
     return fetch(url, opts);
@@ -730,52 +839,74 @@
     syncError = errMsg || "";
     renderSync();
   }
+  function confirmDisconnect(){
+    confirmBox("قطع اتصال این دستگاه؟",
+      "توکن از این مرورگر پاک می‌شود و این دستگاه دیگر با گیت‌هاب همگام نمی‌شود. داده‌های داخل گیت‌هاب سر جایشان می‌مانند.",
+      "قطع اتصال",
+      function(){
+        ghToken = null; ghSha = null; ghConnected = false; typedToken = "";
+        syncExpanded = false;
+        clearTimeout(syncTimer); clearTimeout(retryTimer);
+        tokenStoreSet(null);
+        setSync("off");
+        toast("اتصال این دستگاه قطع شد.");
+      });
+  }
+  function requestPull(){
+    if (dirty){
+      confirmBox("دریافت آخرین نسخه؟",
+        "تغییراتی داری که هنوز در گیت‌هاب ذخیره نشده‌اند و با دریافت نسخه گیت‌هاب از بین می‌روند.",
+        "دریافت و جایگزینی",
+        function(){ pullFromGitHub(true); });
+    } else pullFromGitHub(true);
+  }
   function renderSync(){
-    var pill = $("sync-status"), body = $("sync-body");
-    if (!pill || !body) return;
+    var pill = $("sync-status"), body = $("sync-body"), box = $("sync-box");
+    if (!pill || !body || !box) return;
+    /* Once a token is saved on this device the big setup box goes away:
+       only a slim auto-sync bar stays, settings tucked behind a toggle. */
+    var compact = !!ghToken && (ghConnected || syncState === "loading" || syncState === "saving");
+    box.classList.toggle("compact", compact);
+    $("sync-title-text").textContent = compact ? "همگام‌سازی خودکار" : "همگام‌سازی با گیت‌هاب";
+    var settingsBtn = $("sync-settings");
+    settingsBtn.hidden = !compact;
+    settingsBtn.textContent = syncExpanded ? "بستن" : "تنظیمات";
+    settingsBtn.setAttribute("aria-expanded", String(syncExpanded));
     var labels = {
       off: ["متصل نیست", ""],
-      loading: ["در حال دریافت از گیت‌هاب…", "busy"],
-      saving: ["در حال ذخیره در گیت‌هاب…", "busy"],
-      saved: ["متصل — ذخیره شد" + (lastSyncAt ? "، ساعت " + syncTimeText() : ""), "ok"],
+      loading: ["در حال دریافت…", "busy"],
+      saving: ["در حال ذخیره…", "busy"],
+      saved: ["ذخیره شد" + (lastSyncAt ? "، ساعت " + syncTimeText() : ""), "ok"],
       error: ["خطای همگام‌سازی", "err"]
     };
     var l = labels[syncState] || labels.off;
     pill.textContent = l[0];
     pill.className = "sync-status" + (l[1] ? " " + l[1] : "");
 
-    if (ghConnected && syncState !== "error"){
-      body.innerHTML =
-        "<p>داده‌ها در مخزن خصوصی <span class=\"mono\">" + GH_OWNER + "/" + GH_REPO + "</span> ذخیره می‌شوند و هر تغییری خودکار به گیت‌هاب فرستاده می‌شود؛ روی دستگاه دیگر کافی است همین صفحه را باز کنی تا آخرین نسخه را بگیرد.</p>" +
-        (lastSyncAt ? '<p class="last">آخرین همگام‌سازی: ساعت ' + syncTimeText() + "</p>" : "") +
-        '<div class="sync-acts">' +
-        '<button type="button" class="btn btn-soft btn-sm" id="sync-refresh">دریافت آخرین نسخه</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" id="sync-push">ارسال تغییرات</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect">قطع اتصال این دستگاه</button>' +
-        "</div>";
-      $("sync-refresh").onclick = function(){
-        if (dirty){
-          confirmBox("دریافت آخرین نسخه؟",
-            "تغییراتی داری که هنوز در گیت‌هاب ذخیره نشده‌اند و با دریافت نسخه گیت‌هاب از بین می‌روند.",
-            "دریافت و جایگزینی",
-            function(){ pullFromGitHub(true); });
-        } else pullFromGitHub(true);
-      };
-      $("sync-push").onclick = function(){
-        if (!dirty && syncState === "saved"){ toast("همه تغییرات قبلاً ذخیره شده‌اند."); return; }
-        pushToGitHub();
-      };
-      $("sync-disconnect").onclick = function(){
-        confirmBox("قطع اتصال این دستگاه؟",
-          "توکن از این مرورگر پاک می‌شود و این دستگاه دیگر با گیت‌هاب همگام نمی‌شود. داده‌های داخل گیت‌هاب سر جایشان می‌مانند.",
-          "قطع اتصال",
-          function(){
-            ghToken = null; ghSha = null; ghConnected = false; typedToken = "";
-            tokenStoreSet(null);
-            setSync("off");
-            toast("اتصال این دستگاه قطع شد.");
-          });
-      };
+    if (compact){
+      if (syncState === "error"){
+        body.innerHTML =
+          "<p><b>" + esc(syncError) + "</b></p>" +
+          '<div class="sync-acts">' +
+          '<button type="button" class="btn btn-teal btn-sm" id="sync-retry">تلاش دوباره</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect">قطع اتصال این دستگاه</button>' +
+          "</div>";
+        $("sync-retry").onclick = function(){
+          if (dirty) pushToGitHub(); else pullFromGitHub(true);
+        };
+        $("sync-disconnect").onclick = confirmDisconnect;
+      } else if (syncExpanded){
+        body.innerHTML =
+          "<p>هر تغییری خودش خودکار در گیت‌هاب ذخیره می‌شود و آخرین نسخه هنگام باز شدن صفحه و برگشتن به آن دریافت می‌شود؛ کاری لازم نیست بکنی.</p>" +
+          '<div class="sync-acts">' +
+          '<button type="button" class="btn btn-soft btn-sm" id="sync-refresh">دریافت آخرین نسخه</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect">قطع اتصال این دستگاه</button>' +
+          "</div>";
+        $("sync-refresh").onclick = requestPull;
+        $("sync-disconnect").onclick = confirmDisconnect;
+      } else {
+        body.innerHTML = "";
+      }
       return;
     }
 
@@ -805,18 +936,28 @@
     });
   }
 
-  function applyRemoteData(clean, sha){
+  function applyRemoteData(clean, sha, preserve){
+    var keepCat = activeCat, keepQuery = query;
     state = clean;
     ghSha = sha || null;
-    activeCat = "all"; query = ""; $("search").value = "";
+    if (preserve){
+      activeCat = (keepCat === "all" || catById(keepCat)) ? keepCat : "all";
+      query = keepQuery;
+    } else {
+      activeCat = "all"; query = ""; $("search").value = "";
+    }
     $("sample-note").style.display = "none";
     clearDirty();
     render();
   }
-  function pullFromGitHub(manual){
-    if (!ghToken) return;
-    setSync("loading");
-    ghFetch("GET").then(function(res){
+  function pullFromGitHub(manual, silent){
+    if (!ghToken || pullInFlight) return Promise.resolve();
+    if (silent && (dirty || syncInFlight)) return Promise.resolve();
+    pullInFlight = true;
+    lastPullCheckAt = Date.now();
+    var wasConnected = ghConnected;
+    if (!silent) setSync("loading");
+    return ghFetch("GET").then(function(res){
       if (res.status === 404){
         /* data.json does not exist yet: create it from what is on screen */
         ghSha = null;
@@ -824,28 +965,55 @@
       }
       if (!res.ok) throw new Error("http-" + res.status);
       return res.json().then(function(json){
+        if (silent && json.sha && json.sha === ghSha) return; /* nothing new */
+        if (silent && dirty) return; /* never overwrite unsaved local edits */
         var clean = sanitize(JSON.parse(b64DecodeUtf8(json.content || "")));
         if (!clean) throw new Error("bad-data");
         ghConnected = true;
+        syncExpanded = false;
         lastSyncAt = new Date();
-        applyRemoteData(clean, json.sha);
+        clearTimeout(retryTimer); retryDelay = 10000;
+        applyRemoteData(clean, json.sha, silent);
         setSync("saved");
         if (manual) toast("آخرین نسخه از گیت‌هاب دریافت شد.");
+        else if (silent) toast("آخرین نسخه از گیت‌هاب دریافت شد.");
       });
     }).catch(function(err){
-      ghConnected = false;
+      var code = String(err && err.message);
+      var auth = code.indexOf("http-401") === 0 || code.indexOf("http-403") === 0;
+      if (silent && !auth) return; /* background check: stay quiet, next check retries */
+      ghConnected = wasConnected;
       var msg = "دریافت از گیت‌هاب ممکن نشد؛ اینترنت را بررسی کن و دوباره تلاش کن.";
-      if (String(err && err.message).indexOf("http-401") === 0 || String(err && err.message).indexOf("http-403") === 0)
-        msg = "توکن پذیرفته نشد؛ مطمئن شو توکن درست است، منقضی نشده و به مخزن " + GH_REPO + " دسترسی Contents دارد.";
-      else if (String(err && err.message) === "bad-data")
+      if (auth)
+        msg = "توکن پذیرفته نشد؛ مطمئن شو توکن درست است، منقضی نشده و به مخزن " + GH_REPO + " دسترسی Contents دارد. اگر توکن عوض شده، اتصال این دستگاه را قطع کن و توکن جدید را وارد کن.";
+      else if (code === "bad-data")
         msg = "فایل داده در گیت‌هاب خوانا نیست؛ از پشتیبان استفاده کن یا فایل را در گیت‌هاب بررسی کن.";
+      syncErrorKind = auth ? "auth" : "net";
       setSync("error", msg);
-    });
+    }).then(function(){ pullInFlight = false; });
   }
   function scheduleSync(){
     if (!ghToken || !ghConnected) return;
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(function(){ pushToGitHub(); }, 1000);
+    syncTimer = setTimeout(function(){ pushToGitHub(); }, 800);
+  }
+  function scheduleRetry(){
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function(){
+      if (dirty && ghConnected && ghToken) pushToGitHub();
+    }, retryDelay);
+    retryDelay = Math.min(retryDelay * 2, 60000);
+  }
+  function flushSync(){
+    if (dirty && ghConnected && ghToken && !syncInFlight){
+      clearTimeout(syncTimer);
+      pushToGitHub();
+    }
+  }
+  function autoRefresh(){
+    if (!ghToken || !ghConnected || dirty || syncInFlight || pullInFlight) return;
+    if (Date.now() - lastPullCheckAt < 20000) return;
+    pullFromGitHub(false, true);
   }
   function pushToGitHub(isCreate){
     if (!ghToken) return Promise.resolve();
@@ -876,22 +1044,28 @@
       return res.json().then(function(json){
         ghSha = (json.content && json.content.sha) || ghSha;
         ghConnected = true;
+        if (isCreate) syncExpanded = false;
         lastSyncAt = new Date();
+        clearTimeout(retryTimer); retryDelay = 10000;
         $("sample-note").style.display = "none";
         clearDirty();
         setSync("saved");
         if (isCreate) toast("به گیت‌هاب وصل شدی و داده‌ها ذخیره شدند.");
       });
     }).catch(function(err){
-      var msg = "ذخیره در گیت‌هاب ممکن نشد؛ تغییرات روی همین صفحه مانده‌اند و با دکمه «ارسال تغییرات» می‌توانی دوباره تلاش کنی.";
-      if (String(err && err.message).indexOf("http-401") === 0 || String(err && err.message).indexOf("http-403") === 0)
-        msg = "توکن اجازه نوشتن ندارد؛ دسترسی Contents توکن باید Read and write باشد.";
-      else if (String(err && err.message).indexOf("http-404") === 0)
+      var code = String(err && err.message);
+      var auth = code.indexOf("http-401") === 0 || code.indexOf("http-403") === 0;
+      var msg = "ذخیره در گیت‌هاب ممکن نشد؛ تغییرات روی همین صفحه مانده‌اند و خودش دوباره تلاش می‌کند.";
+      if (auth)
+        msg = "توکن اجازه نوشتن ندارد؛ دسترسی Contents توکن باید Read and write باشد. اگر توکن عوض شده، اتصال این دستگاه را قطع کن و توکن جدید را وارد کن.";
+      else if (code.indexOf("http-404") === 0)
         msg = "مخزن " + GH_REPO + " با این توکن پیدا نشد؛ در ساخت توکن همین مخزن را انتخاب کن.";
       dirty = true;
       $("dirty-badge").classList.add("show");
-      if (!ghConnected){ setSync("error", msg); }
-      else { syncError = msg; setSync("error", msg); ghConnected = true; renderSyncConnectedError(); }
+      $("menu-dot").classList.add("show");
+      syncErrorKind = auth ? "auth" : "net";
+      setSync("error", msg);
+      if (ghConnected && !auth) scheduleRetry();
     }).then(function(){
       syncInFlight = false;
       if (syncQueued){
@@ -900,29 +1074,27 @@
       }
     });
   }
-  function renderSyncConnectedError(){
-    /* keep the connected actions available alongside the error message */
-    var body = $("sync-body");
-    if (!body) return;
-    body.innerHTML =
-      "<p><b>" + esc(syncError) + "</b></p>" +
-      '<div class="sync-acts">' +
-      '<button type="button" class="btn btn-teal btn-sm" id="sync-retry">تلاش دوباره برای ذخیره</button>' +
-      '<button type="button" class="btn btn-soft btn-sm" id="sync-refresh2">دریافت آخرین نسخه</button>' +
-      '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect2">قطع اتصال این دستگاه</button>' +
-      "</div>";
-    $("sync-retry").onclick = function(){ pushToGitHub(); };
-    $("sync-refresh2").onclick = function(){ pullFromGitHub(true); };
-    $("sync-disconnect2").onclick = function(){
-      ghToken = null; ghSha = null; ghConnected = false; typedToken = "";
-      tokenStoreSet(null);
-      setSync("off");
-      toast("اتصال این دستگاه قطع شد.");
-    };
-  }
   function initSync(){
+    $("sync-settings").onclick = function(){
+      syncExpanded = !syncExpanded;
+      renderSync();
+    };
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden) flushSync();
+      else autoRefresh();
+    });
+    window.addEventListener("focus", autoRefresh);
+    window.addEventListener("pagehide", flushSync);
+    window.addEventListener("online", function(){
+      if (!ghToken) return;
+      if (!ghConnected) pullFromGitHub(false);
+      else if (dirty) pushToGitHub();
+      else autoRefresh();
+    });
+    setInterval(autoRefresh, 60000);
     ghToken = tokenStoreGet();
     if (ghToken){
+      syncState = "loading";
       renderSync();
       pullFromGitHub(false);
     } else {
@@ -969,12 +1141,37 @@
     }
     var db = clone.querySelector("#dirty-badge");
     if (db) db.classList.remove("show");
+    /* downloaded copy starts clean: menu closed, edit mode off */
+    var mp = clone.querySelector("#menu-panel");
+    if (mp){ mp.classList.remove("open"); mp.setAttribute("aria-hidden", "true"); }
+    var mb = clone.querySelector("#menu-backdrop");
+    if (mb) mb.classList.remove("open");
+    var bm = clone.querySelector("#btn-menu");
+    if (bm) bm.setAttribute("aria-expanded", "false");
+    var md = clone.querySelector("#menu-dot");
+    if (md) md.classList.remove("show");
+    var cb = clone.querySelector("body");
+    if (cb) cb.classList.remove("editing");
+    var em = clone.querySelector("#btn-edit-mode");
+    if (em){ em.className = "btn btn-outline btn-sm"; em.setAttribute("aria-pressed", "false"); }
+    var eml = clone.querySelector("#edit-mode-label");
+    if (eml) eml.textContent = "ویرایش فهرست";
+    var eh = clone.querySelector("#edit-hint");
+    if (eh) eh.textContent = "";
+    var editActs = clone.querySelectorAll('.card .acts, [data-act="edit-cat"], [data-act="del-cat"]');
+    for (var j = editActs.length - 1; j >= 0; j--) editActs[j].remove();
     var s = clone.querySelector("#search");
     if (s) s.removeAttribute("value");
     var sb = clone.querySelector("#sync-body");
     if (sb) sb.innerHTML = "";
     var ss = clone.querySelector("#sync-status");
     if (ss){ ss.textContent = "متصل نیست"; ss.className = "sync-status"; }
+    var sbox = clone.querySelector("#sync-box");
+    if (sbox) sbox.className = "sync";
+    var stt = clone.querySelector("#sync-title-text");
+    if (stt) stt.textContent = "همگام‌سازی با گیت‌هاب";
+    var sbtn = clone.querySelector("#sync-settings");
+    if (sbtn){ sbtn.hidden = true; sbtn.textContent = "تنظیمات"; sbtn.setAttribute("aria-expanded", "false"); }
     var scripts = clone.querySelectorAll("script");
     for (var i = scripts.length - 1; i >= 0; i--){
       if (scripts[i].textContent.indexOf("window.__EMBEDDED_DATA__") === 0) scripts[i].remove();
