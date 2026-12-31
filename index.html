@@ -1267,7 +1267,11 @@
       seen[id] = true;
       cats.push({id: id, name: c.name.trim().slice(0, 40)});
     });
-    if (!cats.length) return null;
+    /* A completely empty catalog is valid: deleting every category
+       (and with them every item) must sync and reload without error.
+       Only reject when entries existed but none of them were usable,
+       or when items point at categories that are not there. */
+    if (!cats.length && (data.categories.length || data.items.length)) return null;
     var items = [];
     data.items.forEach(function(it){
       if (!it || typeof it.name !== "string" || !it.name.trim()) return;
