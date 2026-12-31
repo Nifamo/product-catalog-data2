@@ -514,7 +514,7 @@
     $("stat-items").textContent = faNum(state.items.length);
     $("stat-cats").textContent = faNum(state.categories.length);
     var teachers = {};
-    state.items.forEach(function(it){ teachers[it.teacher] = true; });
+    state.items.forEach(function(it){ if (it.teacher) teachers[it.teacher] = true; });
     $("stat-teachers").textContent = faNum(Object.keys(teachers).length);
 
     if (activeCat !== "all" && !catById(activeCat)) activeCat = "all";
@@ -568,13 +568,17 @@
       } else {
         html += '<div class="grid">';
         shown.forEach(function(it){
+          /* year and teacher are both optional: show only what was entered */
+          var metaParts = "";
+          if (it.teacher)
+            metaParts += iconUser() + "<span>استاد: <b>" + esc(it.teacher) + "</b></span>";
+          if (it.teacher && it.year)
+            metaParts += '<span class="sep" aria-hidden="true">·</span>';
+          if (it.year)
+            metaParts += '<span class="year">سال ' + faNum(it.year) + "</span>";
           html += '<article class="card">' +
             "<h3>" + esc(it.name) + "</h3>" +
-            '<div class="meta">' +
-              "<div>" + iconUser() + "<span>استاد: <b>" + esc(it.teacher) + "</b></span>" +
-                '<span class="sep" aria-hidden="true">·</span>' +
-                '<span class="year">سال ' + faNum(it.year) + "</span></div>" +
-            "</div>" +
+            (metaParts ? '<div class="meta"><div>' + metaParts + "</div></div>" : "") +
             (editMode ?
               '<div class="acts">' +
                 '<button type="button" class="btn btn-soft btn-sm" data-act="edit-item" data-id="' + esc(it.id) + '">ویرایش</button>' +
@@ -689,12 +693,12 @@
         "", "اسم محصول را وارد کن.") +
       fieldHtml("it-cat", "دسته‌بندی",
         '<select id="it-cat">' + options + "</select>", "", "") +
-      fieldHtml("it-year", "سال رسیپی",
+      fieldHtml("it-year", "سال رسیپی (اختیاری)",
         '<input id="it-year" type="text" inputmode="numeric" maxlength="4" placeholder="۱۴۰۱" value="' + (isEdit ? faNum(item.year) : "") + '">',
-        "فقط سال کافی است؛ مثل ۱۴۰۱.", "سال باید چهاررقمی باشد؛ مثل ۱۴۰۱.") +
-      fieldHtml("it-teacher", "اسم استاد",
+        "می‌توانی خالی بگذاری. اگر وارد می‌کنی، فقط سال کافی است؛ مثل ۱۴۰۱.", "سال باید چهاررقمی باشد؛ مثل ۱۴۰۱.") +
+      fieldHtml("it-teacher", "اسم استاد (اختیاری)",
         '<input id="it-teacher" type="text" maxlength="60" placeholder="مثلاً: رضوی" value="' + (isEdit ? esc(item.teacher) : "") + '">',
-        "استادی که این رسیپی را آموزش داده است.", "اسم استاد را وارد کن.") +
+        "می‌توانی خالی بگذاری؛ استادی که این رسیپی را آموزش داده است.", "") +
       '<div class="row"><button type="button" class="btn btn-outline" id="m-cancel">انصراف</button>' +
       '<button type="button" class="btn btn-teal" id="m-save">' + (isEdit ? "ذخیره" : "افزودن محصول") + "</button></div>"
     );
@@ -703,10 +707,11 @@
       var name = $("it-name").value.trim();
       var year = enNum($("it-year").value.trim());
       var teacher = $("it-teacher").value.trim();
+      /* only the product name is required; year and teacher may stay empty.
+         A year that is entered still has to be a four-digit year. */
       var ok = true;
       ok = setInvalid("it-name", !name) && ok;
-      ok = setInvalid("it-year", !/^\d{4}$/.test(year)) && ok;
-      ok = setInvalid("it-teacher", !teacher) && ok;
+      ok = setInvalid("it-year", !!year && !/^\d{4}$/.test(year)) && ok;
       if (!ok) return;
       if (isEdit){
         item.name = name; item.year = year; item.teacher = teacher; item.cat = $("it-cat").value;
@@ -1275,14 +1280,18 @@
     data.items.forEach(function(it){
       if (!it || typeof it.name !== "string" || !it.name.trim()) return;
       if (!seen[it.cat]) return;
+      /* only the name is required: a missing year or teacher stays empty
+         instead of dropping the item on reload / sync */
       var year = enNum(String(it.year || "").trim());
-      if (!/^\d{4}$/.test(year)) return;
+      if (!/^\d{4}$/.test(year)) year = "";
+      var teacher = (typeof it.teacher === "string") ? it.teacher.trim().slice(0, 60) : "";
+      if (teacher === "—") teacher = "";
       items.push({
         id: (typeof it.id === "string" && it.id) ? it.id : nextId("i"),
         cat: it.cat,
         name: it.name.trim().slice(0, 80),
         year: year,
-        teacher: (typeof it.teacher === "string" && it.teacher.trim()) ? it.teacher.trim().slice(0, 60) : "—"
+        teacher: teacher
       });
     });
     return {categories: cats, items: items};
