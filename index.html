@@ -1409,6 +1409,20 @@
 
   render();
   initSync();
+
+  /* Offline page shell: on GitHub Pages a sw.js sits next to this file
+     and caches the page itself, so reopening it with no connection at
+     all shows the catalog (rendered from the last synced copy kept on
+     this device) instead of the browser's offline error page. The
+     downloaded standalone file carries its data embedded and needs no
+     worker, so it never registers one; on file:// or any host without
+     a sw.js beside the page, registration simply fails and is ignored
+     silently. GitHub API requests are never served from that cache —
+     sw.js lets them go straight to the network. */
+  if (!embedded && "serviceWorker" in navigator &&
+      (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* no worker here: page works online as before */ });
+  }
 })();
 </script>
 </body>
