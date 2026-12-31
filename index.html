@@ -54,12 +54,9 @@
       radial-gradient(circle at 88% -20%, rgba(227,154,59,.45), transparent 46%),
       radial-gradient(circle at 6% 115%, rgba(64,160,144,.55), transparent 50%),
       linear-gradient(135deg,var(--teal-2),var(--teal));
-    padding:26px 22px 22px; box-shadow:var(--shadow);
+    padding:16px 18px; box-shadow:var(--shadow);
   }
-  .hero-top{display:flex;align-items:flex-start;gap:12px}
-  .hero-top .hero-txt{flex:1;min-width:0}
-  .hero h1{margin:0 0 4px;font-size:clamp(24px,5.4vw,36px);font-weight:900;line-height:1.35}
-  .hero p{margin:0;color:#cfe2da;font-size:15px;max-width:560px}
+  .hero-top{position:absolute;top:16px;inset-inline-end:18px;z-index:1}
   .menu-btn{
     position:relative;flex:none;width:48px;height:48px;border-radius:14px;
     display:inline-flex;align-items:center;justify-content:center;
@@ -71,12 +68,12 @@
     border-radius:50%;background:var(--saffron);border:2px solid rgba(255,255,255,.85);
   }
   .menu-dot.show{display:block}
-  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;padding-inline-end:60px}
   .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
     border-radius:14px;padding:8px 16px;flex:1 1 92px;max-width:170px}
   .stat b{display:block;font-size:22px;line-height:1.3}
   .stat span{font-size:13px;color:#cfe2da}
-  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -119,12 +116,6 @@
   .chip[aria-pressed="true"] .n{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
   .dot{width:10px;height:10px;border-radius:50%;flex:none}
 
-  .note{
-    margin-top:14px;background:var(--saffron-soft);border:1px solid color-mix(in srgb,var(--saffron) 35%,transparent);
-    border-radius:15px;padding:12px 16px;font-size:14.5px;
-  }
-  .note b{color:var(--saffron)}
-
   /* ---------- github sync ---------- */
   .sync{
     margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
@@ -157,19 +148,15 @@
   .sync-form input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
   .sync-acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
   .sync .last{font-size:13.5px}
-  /* connected: slim auto-sync bar instead of the big setup box */
-  .sync.compact{padding:9px 14px;border-radius:14px;box-shadow:none}
-  .sync.compact .sync-head b{font-size:14.5px}
-  .sync.compact .sync-status{font-size:12.5px;padding:1px 11px}
-  .sync.compact .sync-acts{margin-top:10px}
-  .sync.compact p{margin-top:9px;font-size:14px}
+  /* connected & synced: the whole box leaves the page (controls live in the menu) */
+  .sync[hidden]{display:none}
   #sync-body:empty{display:none}
-  .sync-settings{
-    margin-inline-start:auto;background:none;border:none;color:var(--muted);
-    font-size:13.5px;font-weight:700;padding:6px 4px;min-height:36px;
-  }
-  .sync-settings:hover{color:var(--teal)}
-  @media (prefers-color-scheme: dark){.sync-settings:hover{color:#9fd8cb}}
+  .menu-sync{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+  .menu-sync[hidden]{display:none}
+  .menu-sync b{font-size:16px;font-weight:900}
+  .menu-sync p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  .menu-sync .acts{display:grid;gap:9px;margin-top:14px}
+  .menu-sync .acts .btn{width:100%;min-height:48px}
   @media (max-width:640px){
     .sync{padding:14px}
     .sync-form .btn{flex:1 1 100%}
@@ -253,8 +240,9 @@
   /* ---------- responsive: tablet & phone ---------- */
   @media (max-width:640px){
     .wrap{padding:12px 12px 40px}
-    .hero{padding:20px 16px 18px;border-radius:20px}
-    .hero p{font-size:14.5px}
+    .hero{padding:14px;border-radius:20px}
+    .hero-top{top:14px;inset-inline-end:14px}
+    .stats{padding-inline-end:58px}
     .stats{gap:8px}
     .stat{flex:1 1 0;max-width:none;padding:7px 10px;min-width:0}
     .stat b{font-size:20px}
@@ -262,7 +250,6 @@
     .hero-actions .btn{flex:1 1 44%}
     .search input{min-height:50px;padding-inline-end:12px}
     .chip{padding:7px 13px;font-size:14px}
-    .note{padding:11px 14px;font-size:14px}
     section.cat{margin-top:24px}
     .cat-head h2{font-size:20px}
     .cat-head .spacer{display:none}
@@ -281,7 +268,9 @@
   }
   @media (max-width:340px){
     .wrap{padding-inline:10px}
-    .hero{padding:18px 14px 16px}
+    .hero{padding:12px}
+    .hero-top{top:12px;inset-inline-end:12px}
+    .stats{padding-inline-end:56px}
     .stats{flex-wrap:nowrap;gap:6px}
     .stat{padding:6px 6px}
     .stat b{font-size:18px}
@@ -338,10 +327,6 @@
 
   <header class="hero">
     <div class="hero-top">
-      <div class="hero-txt">
-        <h1>محصولات من</h1>
-        <p>هر محصول با دسته‌بندی، سال رسیپی و اسم استادش ثبت می‌شود؛ مثل اسلایس گردو دارچین، ۱۴۰۱، رضوی.</p>
-      </div>
       <button class="menu-btn" id="btn-menu" type="button" aria-label="منو" aria-expanded="false" aria-controls="menu-panel">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span class="menu-dot" id="menu-dot" aria-hidden="true"></span>
@@ -373,18 +358,14 @@
     </div>
   </div>
 
-  <div class="note" id="sample-note">
-    <b>آیتم‌های اولیه نمونه‌اند.</b> هر کدام را می‌توانی ویرایش یا حذف کنی و محصول‌های واقعی خودت را اضافه کنی.
-  </div>
-
   <div class="sync" id="sync-box">
     <div class="sync-head">
       <b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="sync-title-text">همگام‌سازی با گیت‌هاب</span></b>
       <span class="sync-status" id="sync-status">متصل نیست</span>
-      <button type="button" class="sync-settings" id="sync-settings" aria-expanded="false" hidden>تنظیمات</button>
     </div>
     <div id="sync-body"></div>
   </div>
+  <script>try{if(window.localStorage.getItem("product-catalog-gh-token"))document.getElementById("sync-box").hidden=true;}catch(e){}</script>
 
   <main id="content"></main>
 
@@ -411,6 +392,7 @@
       <button class="btn btn-outline" id="btn-reset" type="button">بازگردانی نمونه‌ها</button>
     </div>
   </div>
+  <div class="menu-sync" id="menu-sync" hidden></div>
 </aside>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true">
@@ -502,7 +484,6 @@
     dirty = true;
     $("dirty-badge").classList.add("show");
     $("menu-dot").classList.add("show");
-    $("sample-note").style.display = "none";
     scheduleSync();
   }
   function clearDirty(){
@@ -721,7 +702,7 @@
   $("menu-backdrop").onclick = closeMenu;
   /* any action picked from the menu closes it first */
   $("menu-panel").addEventListener("click", function(e){
-    if (e.target.closest(".backup .acts .btn")) closeMenu();
+    if (e.target.closest(".backup .acts .btn, .menu-sync .acts .btn")) closeMenu();
   });
   $("btn-edit-mode").onclick = function(){
     editMode = !editMode;
@@ -786,7 +767,7 @@
   var syncState = "off"; /* off | loading | saving | saved | error */
   var syncError = "", syncErrorKind = "", lastSyncAt = null, typedToken = "";
   var syncTimer = null, syncInFlight = false, syncQueued = false;
-  var syncExpanded = false, pullInFlight = false, lastPullCheckAt = 0;
+  var pullInFlight = false, lastPullCheckAt = 0;
   var retryTimer = null, retryDelay = 10000;
 
   function tokenStoreGet(){
@@ -845,7 +826,6 @@
       "قطع اتصال",
       function(){
         ghToken = null; ghSha = null; ghConnected = false; typedToken = "";
-        syncExpanded = false;
         clearTimeout(syncTimer); clearTimeout(retryTimer);
         tokenStoreSet(null);
         setSync("off");
@@ -860,53 +840,55 @@
         function(){ pullFromGitHub(true); });
     } else pullFromGitHub(true);
   }
+  function renderMenuSync(){
+    var el = $("menu-sync");
+    if (!el) return;
+    if (!ghToken){ el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML =
+      "<b>همگام‌سازی با گیت‌هاب</b>" +
+      "<p>این دستگاه وصل است و هر تغییری خودش خودکار ذخیره می‌شود.</p>" +
+      '<div class="acts">' +
+      '<button type="button" class="btn btn-soft" id="menu-sync-refresh">دریافت آخرین نسخه</button>' +
+      '<button type="button" class="btn btn-outline" id="menu-sync-disconnect">قطع اتصال این دستگاه</button>' +
+      "</div>";
+    $("menu-sync-refresh").onclick = requestPull;
+    $("menu-sync-disconnect").onclick = confirmDisconnect;
+  }
   function renderSync(){
     var pill = $("sync-status"), body = $("sync-body"), box = $("sync-box");
     if (!pill || !body || !box) return;
-    /* Once a token is saved on this device the big setup box goes away:
-       only a slim auto-sync bar stays, settings tucked behind a toggle. */
-    var compact = !!ghToken && (ghConnected || syncState === "loading" || syncState === "saving");
-    box.classList.toggle("compact", compact);
-    $("sync-title-text").textContent = compact ? "همگام‌سازی خودکار" : "همگام‌سازی با گیت‌هاب";
-    var settingsBtn = $("sync-settings");
-    settingsBtn.hidden = !compact;
-    settingsBtn.textContent = syncExpanded ? "بستن" : "تنظیمات";
-    settingsBtn.setAttribute("aria-expanded", String(syncExpanded));
+    /* Once this device is connected, the whole sync box leaves the page:
+       no auto-sync bar, no "saved at ..." line. It only comes back if
+       sync fails, so the error and retry stay visible. Day-to-day sync
+       controls (refresh / disconnect) live in the hamburger menu. */
+    var connected = !!ghToken && syncState !== "error";
+    box.hidden = connected;
+    $("sync-title-text").textContent = "همگام‌سازی با گیت‌هاب";
+    renderMenuSync();
+    if (connected) return;
     var labels = {
       off: ["متصل نیست", ""],
       loading: ["در حال دریافت…", "busy"],
       saving: ["در حال ذخیره…", "busy"],
-      saved: ["ذخیره شد" + (lastSyncAt ? "، ساعت " + syncTimeText() : ""), "ok"],
+      saved: ["ذخیره شد", "ok"],
       error: ["خطای همگام‌سازی", "err"]
     };
     var l = labels[syncState] || labels.off;
     pill.textContent = l[0];
     pill.className = "sync-status" + (l[1] ? " " + l[1] : "");
 
-    if (compact){
-      if (syncState === "error"){
-        body.innerHTML =
-          "<p><b>" + esc(syncError) + "</b></p>" +
-          '<div class="sync-acts">' +
-          '<button type="button" class="btn btn-teal btn-sm" id="sync-retry">تلاش دوباره</button>' +
-          '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect">قطع اتصال این دستگاه</button>' +
-          "</div>";
-        $("sync-retry").onclick = function(){
-          if (dirty) pushToGitHub(); else pullFromGitHub(true);
-        };
-        $("sync-disconnect").onclick = confirmDisconnect;
-      } else if (syncExpanded){
-        body.innerHTML =
-          "<p>هر تغییری خودش خودکار در گیت‌هاب ذخیره می‌شود و آخرین نسخه هنگام باز شدن صفحه و برگشتن به آن دریافت می‌شود؛ کاری لازم نیست بکنی.</p>" +
-          '<div class="sync-acts">' +
-          '<button type="button" class="btn btn-soft btn-sm" id="sync-refresh">دریافت آخرین نسخه</button>' +
-          '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect">قطع اتصال این دستگاه</button>' +
-          "</div>";
-        $("sync-refresh").onclick = requestPull;
-        $("sync-disconnect").onclick = confirmDisconnect;
-      } else {
-        body.innerHTML = "";
-      }
+    if (ghToken && syncState === "error"){
+      body.innerHTML =
+        "<p><b>" + esc(syncError) + "</b></p>" +
+        '<div class="sync-acts">' +
+        '<button type="button" class="btn btn-teal btn-sm" id="sync-retry">تلاش دوباره</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="sync-disconnect">قطع اتصال این دستگاه</button>' +
+        "</div>";
+      $("sync-retry").onclick = function(){
+        if (dirty) pushToGitHub(); else pullFromGitHub(true);
+      };
+      $("sync-disconnect").onclick = confirmDisconnect;
       return;
     }
 
@@ -946,7 +928,6 @@
     } else {
       activeCat = "all"; query = ""; $("search").value = "";
     }
-    $("sample-note").style.display = "none";
     clearDirty();
     render();
   }
@@ -970,7 +951,6 @@
         var clean = sanitize(JSON.parse(b64DecodeUtf8(json.content || "")));
         if (!clean) throw new Error("bad-data");
         ghConnected = true;
-        syncExpanded = false;
         lastSyncAt = new Date();
         clearTimeout(retryTimer); retryDelay = 10000;
         applyRemoteData(clean, json.sha, silent);
@@ -1044,10 +1024,8 @@
       return res.json().then(function(json){
         ghSha = (json.content && json.content.sha) || ghSha;
         ghConnected = true;
-        if (isCreate) syncExpanded = false;
         lastSyncAt = new Date();
         clearTimeout(retryTimer); retryDelay = 10000;
-        $("sample-note").style.display = "none";
         clearDirty();
         setSync("saved");
         if (isCreate) toast("به گیت‌هاب وصل شدی و داده‌ها ذخیره شدند.");
@@ -1075,10 +1053,6 @@
     });
   }
   function initSync(){
-    $("sync-settings").onclick = function(){
-      syncExpanded = !syncExpanded;
-      renderSync();
-    };
     document.addEventListener("visibilitychange", function(){
       if (document.hidden) flushSync();
       else autoRefresh();
@@ -1167,11 +1141,11 @@
     var ss = clone.querySelector("#sync-status");
     if (ss){ ss.textContent = "متصل نیست"; ss.className = "sync-status"; }
     var sbox = clone.querySelector("#sync-box");
-    if (sbox) sbox.className = "sync";
+    if (sbox){ sbox.className = "sync"; sbox.removeAttribute("hidden"); }
     var stt = clone.querySelector("#sync-title-text");
     if (stt) stt.textContent = "همگام‌سازی با گیت‌هاب";
-    var sbtn = clone.querySelector("#sync-settings");
-    if (sbtn){ sbtn.hidden = true; sbtn.textContent = "تنظیمات"; sbtn.setAttribute("aria-expanded", "false"); }
+    var msync = clone.querySelector("#menu-sync");
+    if (msync){ msync.hidden = true; msync.innerHTML = ""; }
     var scripts = clone.querySelectorAll("script");
     for (var i = scripts.length - 1; i >= 0; i--){
       if (scripts[i].textContent.indexOf("window.__EMBEDDED_DATA__") === 0) scripts[i].remove();
@@ -1229,7 +1203,6 @@
           state = pendingImport;
           pendingImport = null;
           activeCat = "all"; query = ""; $("search").value = "";
-          $("sample-note").style.display = "none";
           render(); markDirty();
           toast("پشتیبان وارد شد.");
         });
@@ -1273,13 +1246,11 @@
         state = sampleData();
         activeCat = "all"; query = ""; $("search").value = "";
         markDirty();
-        $("sample-note").style.display = "";
         render();
         toast("نمونه‌های اولیه برگشتند.");
       });
   };
 
-  if (embedded) $("sample-note").style.display = "none";
   render();
   initSync();
 })();
