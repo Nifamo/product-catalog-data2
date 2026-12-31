@@ -86,6 +86,8 @@
     .chip{min-height:46px}
   }
   .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn:disabled:active{transform:none}
   .btn-saffron{background:var(--saffron);color:#fff}
   .btn-ghost-light{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
   .btn-teal{background:var(--teal);color:#fff}
@@ -169,6 +171,11 @@
   .sync .last{font-size:13.5px}
   /* connected & synced: the whole box leaves the page (controls live in the menu) */
   .sync[hidden]{display:none}
+  .offline-note{
+    margin-top:14px;background:var(--saffron-soft);border:1px solid var(--line);
+    border-radius:var(--radius);padding:12px 16px;font-size:14.5px;color:var(--ink);
+  }
+  .offline-note[hidden]{display:none}
   #sync-body:empty{display:none}
   .menu-sync{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
   .menu-sync[hidden]{display:none}
@@ -252,6 +259,11 @@
   }
   .empty .btn{margin-top:12px}
   .no-results{margin-top:30px}
+  .spinner{display:inline-block;width:22px;height:22px;border-radius:50%;
+    border:3px solid var(--line);border-top-color:var(--teal);
+    animation:spin .8s linear infinite;vertical-align:-6px;margin-inline-end:10px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
 
   footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13.5px}
 
@@ -350,9 +362,9 @@
       </button>
     </div>
     <div class="stats">
-      <div class="stat"><b id="stat-items">۰</b><span>محصول</span></div>
-      <div class="stat"><b id="stat-cats">۰</b><span>دسته‌بندی</span></div>
-      <div class="stat"><b id="stat-teachers">۰</b><span>استاد</span></div>
+      <div class="stat"><b id="stat-items">…</b><span>محصول</span></div>
+      <div class="stat"><b id="stat-cats">…</b><span>دسته‌بندی</span></div>
+      <div class="stat"><b id="stat-teachers">…</b><span>استاد</span></div>
     </div>
     <div class="hero-actions">
       <button class="btn btn-saffron" id="btn-add-item" type="button">+ افزودن محصول</button>
@@ -383,6 +395,8 @@
     <div id="sync-body"></div>
   </div>
   <script>try{if(window.localStorage.getItem("product-catalog-gh-token"))document.getElementById("sync-box").hidden=true;}catch(e){}</script>
+
+  <div class="offline-note" id="offline-note" hidden>اتصال به گیت‌هاب برقرار نشد؛ داری آخرین نسخه همگام‌شده را می‌بینی و جستجو هم کار می‌کند. برای افزودن یا حذف، اول اتصال اینترنت را برگردان و «تلاش دوباره» را بزن.</div>
 
   <main id="content"></main>
 
@@ -445,8 +459,39 @@
     };
   }
 
+  /* Last successfully synced catalog, kept on this device so the page
+     opens on the real data immediately and stays fully browsable and
+     searchable offline. GitHub remains the source of truth: every
+     successful pull/push refreshes this copy, and a fresh pull replaces
+     what is on screen as soon as it lands. */
+  var CACHE_KEY = "product-catalog-cache-v1";
+  function readCache(){
+    try {
+      var raw = window.localStorage.getItem(CACHE_KEY);
+      return raw ? sanitize(JSON.parse(raw)) : null;
+    } catch (e) { return null; }
+  }
+  function writeCache(data){
+    try {
+      window.localStorage.setItem(CACHE_KEY,
+        JSON.stringify({categories: data.categories, items: data.items}));
+    } catch (e) { /* storage unavailable: offline copy just won't persist */ }
+  }
+
   var embedded = window.__EMBEDDED_DATA__ ? sanitize(window.__EMBEDDED_DATA__) : null;
-  var state = embedded || sampleData();
+  var storedToken = null;
+  try { storedToken = window.localStorage.getItem("product-catalog-gh-token"); } catch (e) {}
+  var cachedData = embedded ? null : readCache();
+  var hasCachedData = !!cachedData;
+  /* On a device already connected to GitHub, never flash the sample
+     defaults (سنتی/مدرن/لوکس and their items) while the pull is out:
+     show the last synced copy if there is one, otherwise a loading
+     state. Samples are only the first-run state of a device with no
+     token and no synced copy; a downloaded copy carries its own
+     embedded data, so neither waits. */
+  var remotePending = !embedded && !!storedToken;
+  var state = embedded || cachedData ||
+    (remotePending ? {categories: [], items: []} : sampleData());
   var activeCat = "all";
   var query = "";
   var dirty = false;
@@ -511,6 +556,31 @@
 
   /* ---------------- render ---------------- */
   function render(){
+    /* While the first GitHub pull is still out (or failed offline), the
+       last synced copy stays on screen, browsable and searchable; only
+       the add/edit controls wait, so nothing can be changed and then
+       overwritten when the fresh data lands. With no synced copy yet,
+       a loading placeholder shows instead of the sample defaults. */
+    var showPlaceholder = remotePending && !hasCachedData;
+    $("btn-add-item").disabled = remotePending;
+    $("btn-add-cat").disabled = remotePending;
+    $("btn-edit-mode").disabled = remotePending;
+    $("search").disabled = showPlaceholder;
+    var offlineNote = $("offline-note");
+    if (offlineNote)
+      offlineNote.hidden = !(remotePending && hasCachedData && syncState === "error");
+    if (showPlaceholder){
+      $("stat-items").textContent = "…";
+      $("stat-cats").textContent = "…";
+      $("stat-teachers").textContent = "…";
+      chipsEl.innerHTML = "";
+      content.innerHTML = syncState === "error"
+        ? '<div class="empty no-results">داده‌هایت از گیت‌هاب دریافت نشدند.<br>' +
+          'خطای کادر بالا را بررسی کن و «تلاش دوباره» را بزن؛ تا وقتی داده‌ها نیامده‌اند چیزی اینجا نشان داده نمی‌شود.</div>'
+        : '<div class="empty no-results" role="status"><span class="spinner" aria-hidden="true"></span>' +
+          'در حال دریافت دسته‌بندی‌ها و محصول‌هایت از گیت‌هاب…</div>';
+      return;
+    }
     $("stat-items").textContent = faNum(state.items.length);
     $("stat-cats").textContent = faNum(state.categories.length);
     var teachers = {};
@@ -760,6 +830,18 @@
   $("menu-panel").addEventListener("click", function(e){
     if (e.target.closest(".backup .acts .btn, .menu-sync .acts .btn")) closeMenu();
   });
+  /* Import/reset wait for the real data, so they can never act on the
+     placeholder state or be overwritten by the first pull; exporting
+     or downloading the last synced copy works offline as-is */
+  $("menu-panel").addEventListener("click", function(e){
+    var act = e.target.closest(".backup .acts .btn");
+    if (remotePending && act &&
+        (!hasCachedData || act.id === "btn-import" || act.id === "btn-reset")){
+      e.preventDefault();
+      e.stopPropagation();
+      toast("صبر کن تا داده‌هایت از گیت‌هاب دریافت شوند.");
+    }
+  }, true);
   $("btn-edit-mode").onclick = function(){
     editMode = !editMode;
     document.body.classList.toggle("editing", editMode);
@@ -870,6 +952,9 @@
     syncState = stateName;
     syncError = errMsg || "";
     renderSync();
+    /* keeps the loading placeholder in step: error text on failure,
+       spinner again on retry, the real catalog once data lands */
+    render();
   }
   function confirmDisconnect(){
     confirmBox("قطع اتصال این دستگاه؟",
@@ -879,6 +964,9 @@
         ghToken = null; ghSha = null; ghConnected = false; typedToken = "";
         clearTimeout(syncTimer); clearTimeout(retryTimer);
         tokenStoreSet(null);
+        /* disconnected before any data arrived: the page is local now,
+           so the (empty) catalog on screen becomes usable as-is */
+        remotePending = false;
         setSync("off");
         toast("اتصال این دستگاه قطع شد.");
       });
@@ -971,6 +1059,9 @@
 
   function applyRemoteData(clean, sha, preserve){
     var keepCat = activeCat, keepQuery = query;
+    remotePending = false;
+    hasCachedData = true;
+    writeCache(clean);
     state = clean;
     ghSha = sha || null;
     if (preserve){
@@ -1078,6 +1169,12 @@
         lastSyncAt = new Date();
         clearTimeout(retryTimer); retryDelay = 10000;
         clearDirty();
+        /* first-connect create (data.json did not exist yet) also ends
+           the loading state, with whatever was just saved on screen;
+           either way what was just saved is the last synced copy */
+        remotePending = false;
+        hasCachedData = true;
+        writeCache(state);
         setSync("saved");
         if (isCreate) toast("به گیت‌هاب وصل شدی و داده‌ها ذخیره شدند.");
       });
