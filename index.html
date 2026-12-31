@@ -211,7 +211,8 @@
   .backup .acts .btn{width:100%;min-height:48px}
 
   /* ---------- edit mode toggle ---------- */
-  .list-tools{display:flex;align-items:center;gap:10px}
+  .list-tools{display:none;align-items:center;gap:10px}
+  body.editing .list-tools{display:flex}
   .list-tools .hint{color:var(--muted);font-size:13.5px;flex:1;min-width:0}
   body.editing .card{border-color:color-mix(in srgb,var(--saffron) 55%,transparent)}
   .dirty{display:none;background:var(--danger-soft);color:var(--danger);
@@ -278,7 +279,6 @@
     .card h3{font-size:16.5px}
   }
   @media (max-width:420px){
-    .hero-actions .btn{flex:1 1 100%}
     .cat-head .acts .btn{flex:1 1 44%}
     .stat span{font-size:12px}
     .sheet{padding-inline:16px}
@@ -359,6 +359,10 @@
     <div class="hero-actions">
       <button class="btn btn-saffron" id="btn-add-item" type="button">+ افزودن محصول</button>
       <button class="btn btn-ghost-light" id="btn-add-cat" type="button">+ دسته‌بندی جدید</button>
+      <button class="btn btn-ghost-light" id="btn-edit-mode" type="button" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span id="edit-mode-label">ویرایش فهرست</span>
+      </button>
     </div>
   </header>
 
@@ -370,10 +374,6 @@
     <div class="chips" id="chips" role="group" aria-label="فیلتر دسته‌بندی"></div>
     <div class="list-tools">
       <span class="hint" id="edit-hint"></span>
-      <button class="btn btn-outline btn-sm" id="btn-edit-mode" type="button" aria-pressed="false">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-        <span id="edit-mode-label">ویرایش فهرست</span>
-      </button>
     </div>
   </div>
 
@@ -760,7 +760,7 @@
     editMode = !editMode;
     document.body.classList.toggle("editing", editMode);
     this.setAttribute("aria-pressed", String(editMode));
-    this.className = "btn btn-sm " + (editMode ? "btn-saffron" : "btn-outline");
+    this.className = "btn " + (editMode ? "btn-saffron" : "btn-ghost-light");
     $("edit-mode-label").textContent = editMode ? "پایان ویرایش" : "ویرایش فهرست";
     $("edit-hint").textContent = editMode ? "حالا کنار اسم هر دسته‌بندی بالای صفحه و زیر هر محصول دکمه ویرایش و حذف هست." : "";
     render();
@@ -1174,7 +1174,7 @@
     var cb = clone.querySelector("body");
     if (cb) cb.classList.remove("editing");
     var em = clone.querySelector("#btn-edit-mode");
-    if (em){ em.className = "btn btn-outline btn-sm"; em.setAttribute("aria-pressed", "false"); }
+    if (em){ em.className = "btn btn-ghost-light"; em.setAttribute("aria-pressed", "false"); }
     var eml = clone.querySelector("#edit-mode-label");
     if (eml) eml.textContent = "ویرایش فهرست";
     var eh = clone.querySelector("#edit-hint");
