@@ -235,16 +235,14 @@
     padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
     min-width:0;
   }
-  .card h3{margin:0;font-size:17.5px;font-weight:800;line-height:1.55}
+  .card h3{margin:0;font-size:19px;font-weight:900;line-height:1.55}
   .meta{display:grid;gap:6px;font-size:14.5px}
-  .meta div{display:flex;align-items:center;gap:8px;color:var(--muted)}
+  .meta div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--muted)}
   .meta svg{flex:none;color:var(--teal)}
   @media (prefers-color-scheme: dark){.meta svg{color:#7fc9ba}}
-  .meta b{color:var(--ink);font-weight:700}
-  .year-badge{
-    align-self:flex-start;background:var(--saffron-soft);color:var(--saffron);
-    font-weight:800;border-radius:999px;padding:1px 12px;font-size:14px;
-  }
+  .meta b{color:var(--ink);font-weight:500}
+  .meta .year{color:var(--muted);font-weight:400;white-space:nowrap}
+  .meta .sep{color:var(--line);font-weight:400}
   .card .acts{margin-top:auto;padding-top:6px;border-top:1px dashed var(--line);
     display:flex;gap:8px}
   .card .acts .btn{flex:1}
@@ -276,7 +274,7 @@
     .cat-head .acts{width:100%}
     .cat-head .acts .btn{flex:1 1 auto}
     .card{padding:14px}
-    .card h3{font-size:16.5px}
+    .card h3{font-size:18px}
   }
   @media (max-width:420px){
     .cat-head .acts .btn{flex:1 1 44%}
@@ -571,10 +569,11 @@
         html += '<div class="grid">';
         shown.forEach(function(it){
           html += '<article class="card">' +
-            '<span class="year-badge">سال رسیپی: ' + faNum(it.year) + "</span>" +
             "<h3>" + esc(it.name) + "</h3>" +
             '<div class="meta">' +
-              "<div>" + iconUser() + "<span>استاد: <b>" + esc(it.teacher) + "</b></span></div>" +
+              "<div>" + iconUser() + "<span>استاد: <b>" + esc(it.teacher) + "</b></span>" +
+                '<span class="sep" aria-hidden="true">·</span>' +
+                '<span class="year">سال ' + faNum(it.year) + "</span></div>" +
             "</div>" +
             (editMode ?
               '<div class="acts">' +
